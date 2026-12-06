@@ -57,12 +57,27 @@
           <input class="range" id="leverage" type="range" min="1" max="50" value="10" />
           <div class="range-labels"><span>1×</span><span>25×</span><span>50×</span></div>
           <div class="summary"><div><span>Estimated entry</span><b id="orderPrice">—</b></div><div><span>Required margin</span><b id="requiredMargin">—</b></div><div><span>Illustrative liq. price</span><b id="liquidationPrice">—</b></div><div><span>Estimated fee (0.05%)</span><b id="estimatedFee">—</b></div></div>
-          <button class="submit-order" id="submitOrder">Preview order · demo <span>→</span></button>
+          <button class="submit-order" id="submitOrder">Open demo position <span>→</span></button>
           <p class="disclaimer">Demo estimates only — no wallet, exchange margin rules, or order execution is connected.</p>
         </aside>
       </section>
 
-      <section class="panel lower-panel" id="portfolio">
+      <section class="portfolio-section" id="portfolio">
+        <div class="portfolio-heading"><div><div class="eyebrow">SIMULATED ACCOUNT</div><h2>Portfolio overview</h2><p>Practice positions using live spot prices. All balances and P&amp;L below are simulated.</p></div><button class="reset-demo" id="resetPortfolio">Reset demo account ↺</button></div>
+        <div class="portfolio-stats">
+          <article class="portfolio-stat"><span>WALLET BALANCE</span><strong id="walletBalance">$10,000.00</strong><small>Simulated starting balance</small></article>
+          <article class="portfolio-stat"><span>ACCOUNT EQUITY</span><strong id="accountEquity">$10,000.00</strong><small>Balance + open P&amp;L</small></article>
+          <article class="portfolio-stat"><span>UNREALIZED P&amp;L</span><strong id="unrealizedPnl">$0.00</strong><small id="pnlPercent">0.00% return</small></article>
+          <article class="portfolio-stat"><span>OPEN POSITIONS</span><strong id="positionCount">0</strong><small>Simulated only</small></article>
+        </div>
+        <div class="portfolio-grid">
+          <div class="portfolio-card"><div class="portfolio-card-head"><h3>Open positions</h3><span class="subtle-pill">LIVE PRICE · SIMULATED P&amp;L</span></div><div id="positionsList" class="empty-state">No open positions yet. Enter a size and open a demo position to add one.</div></div>
+          <div class="portfolio-card"><div class="portfolio-card-head"><h3>Recent activity</h3><span class="subtle-pill">LOCAL SESSION</span></div><div id="activityList" class="empty-state">Your demo activity will appear here.</div></div>
+        </div>
+        <p class="portfolio-note">Demo environment only. No funds are deposited, no exchange orders are sent, and simulated positions are not stored between page reloads.</p>
+      </section>
+
+      <section class="panel lower-panel" id="orderbook">
         <div class="lower-heading"><div><div class="eyebrow">ORDER BOOK PREVIEW</div><h2>Sample depth</h2></div><span class="subtle-pill">SAMPLE DEPTH · NOT LIVE</span></div>
         <div class="book-columns"><div><div class="book-head"><span>PRICE (USD)</span><span>SIZE (BTC)</span><span>TOTAL</span></div><div class="book-row sell"><b>67,428.20</b><span>0.842</span><span>56,774</span></div><div class="book-row sell"><b>67,426.10</b><span>1.204</span><span>81,212</span></div><div class="book-row sell"><b>67,423.80</b><span>0.621</span><span>41,895</span></div></div><div><div class="book-head"><span>PRICE (USD)</span><span>SIZE (BTC)</span><span>TOTAL</span></div><div class="book-row buy"><b>67,418.40</b><span>1.102</span><span>74,316</span></div><div class="book-row buy"><b>67,416.20</b><span>0.764</span><span>51,510</span></div><div class="book-row buy"><b>67,412.90</b><span>1.538</span><span>103,697</span></div></div></div>
       </section>
