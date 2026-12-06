@@ -255,3 +255,10 @@ footer .brand-mark{box-shadow:0 0 18px rgba(194,255,114,.12)}
 .portfolio-note{margin:14px 0 0;color:#758176;font-size:10px;line-height:1.5}
 @media(max-width:1000px){.portfolio-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-grid{grid-template-columns:1fr}.position-row{grid-template-columns:1fr 1fr 1fr;row-gap:12px}.close-position{justify-self:start}}
 @media(max-width:600px){.portfolio-section{padding:17px 13px}.portfolio-heading{align-items:flex-start;flex-direction:column}.portfolio-heading h2{font-size:21px}.portfolio-stats{gap:8px}.portfolio-stat{padding:12px}.portfolio-stat strong{font-size:16px}.portfolio-stat small{font-size:9px}.portfolio-card{padding:13px}.portfolio-card-head{align-items:flex-start;flex-direction:column}.position-row{grid-template-columns:1fr 1fr;gap:10px}.position-row .position-pnl{grid-column:auto}.close-position{grid-column:2;grid-row:3;justify-self:end}}
+
+/* Live order-book snapshot */
+.book-summary{display:flex;gap:22px;flex-wrap:wrap;margin:-4px 0 15px;color:var(--muted);font:9px "DM Mono";letter-spacing:.06em}
+.book-summary b{color:#dce7d8;font-weight:400;margin-left:5px}
+#askBook,#bidBook{min-height:160px}
+#askBook .book-row,#bidBook .book-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+@media(max-width:600px){.book-summary{gap:10px 16px}.book-head{font-size:7px!important}}
