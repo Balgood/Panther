@@ -226,3 +226,32 @@ footer .brand-mark{box-shadow:0 0 18px rgba(194,255,114,.12)}
   .ticker{padding-right:4px;padding-left:6px}
   .chart-foot{font-size:8px}
 }
+
+
+/* ── Simulated portfolio dashboard ── */
+.portfolio-section{margin-top:24px;padding:26px;border:1px solid rgba(174,205,164,.15);border-radius:12px;background:linear-gradient(145deg,rgba(17,24,19,.98),rgba(9,14,11,.98));box-shadow:0 16px 44px rgba(0,0,0,.19)}
+.portfolio-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.portfolio-heading h2{font-size:24px;letter-spacing:-.05em;margin:7px 0 4px}
+.portfolio-heading p{margin:0;color:var(--muted);font-size:12px}
+.reset-demo,.close-position{border:1px solid rgba(194,255,114,.2);background:rgba(194,255,114,.06);color:var(--lime);border-radius:6px;padding:9px 12px;font:10px "DM Mono";cursor:pointer}
+.reset-demo:hover,.close-position:hover{background:rgba(194,255,114,.13)}
+.portfolio-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.portfolio-stat{padding:17px;border:1px solid rgba(174,205,164,.11);border-radius:8px;background:rgba(4,8,5,.35);min-width:0}
+.portfolio-stat>span,.position-row>div>span{display:block;color:var(--muted);font:9px "DM Mono";letter-spacing:.1em}
+.portfolio-stat strong{display:block;margin:10px 0 5px;font:20px "DM Mono";letter-spacing:-.04em;overflow-wrap:anywhere}
+.portfolio-stat small{color:#7f8c80;font-size:10px}
+.portfolio-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.portfolio-card{min-width:0;border:1px solid rgba(174,205,164,.11);border-radius:8px;padding:17px;background:rgba(4,8,5,.25)}
+.portfolio-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.portfolio-card-head h3{font-size:14px;margin:0}
+.empty-state{padding:22px 10px;text-align:center;color:#7f8c80;font-size:11px;line-height:1.6}
+.position-row{display:grid;grid-template-columns:1.1fr 1fr 1fr .9fr 1fr auto;align-items:center;gap:10px;padding:13px 0;border-top:1px solid rgba(174,205,164,.08)}
+.position-row>div>b,.activity-row b{display:block;margin-top:5px;font:11px "DM Mono";font-weight:500;white-space:nowrap}
+.position-row>div>small,.activity-row small{display:block;margin-top:4px;color:var(--muted);font:9px "DM Mono"}
+.position-row .position-pnl b{color:inherit}
+.close-position{padding:7px 9px}
+.activity-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(174,205,164,.08)}
+.activity-row time{color:var(--muted);font:9px "DM Mono";white-space:nowrap}
+.portfolio-note{margin:14px 0 0;color:#758176;font-size:10px;line-height:1.5}
+@media(max-width:1000px){.portfolio-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-grid{grid-template-columns:1fr}.position-row{grid-template-columns:1fr 1fr 1fr;row-gap:12px}.close-position{justify-self:start}}
+@media(max-width:600px){.portfolio-section{padding:17px 13px}.portfolio-heading{align-items:flex-start;flex-direction:column}.portfolio-heading h2{font-size:21px}.portfolio-stats{gap:8px}.portfolio-stat{padding:12px}.portfolio-stat strong{font-size:16px}.portfolio-stat small{font-size:9px}.portfolio-card{padding:13px}.portfolio-card-head{align-items:flex-start;flex-direction:column}.position-row{grid-template-columns:1fr 1fr;gap:10px}.position-row .position-pnl{grid-column:auto}.close-position{grid-column:2;grid-row:3;justify-self:end}}
