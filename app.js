@@ -33,6 +33,44 @@ const number=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,
 const price=(v)=>{v=Number(v);return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v<1?4:2,maximumFractionDigits:v<1?6:2});};
 const base=()=>symbol.replace('USDT','');
 
+const WATCHLIST_KEY='panther-watchlist-v1';
+const watchlistPrices={};
+let watchlistSymbols=['BTCUSDT','ETHUSDT','SOLUSDT'];
+try{
+  const saved=JSON.parse(localStorage.getItem(WATCHLIST_KEY)||'null');
+  if(Array.isArray(saved))watchlistSymbols=saved.filter(x=>['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(x));
+}catch(error){console.warn('Could not restore watchlist',error);}
+const watchlistNames={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB'};
+function renderWatchlist(){
+  const grid=$('watchlistGrid');if(!grid)return;
+  $('watchlistCount').textContent=watchlistSymbols.length+' FAVORITE'+(watchlistSymbols.length===1?'':'S');
+  if(!watchlistSymbols.length){
+    grid.innerHTML='<div class="watchlist-empty">No favorites yet. Use the ☆ button on a market below to add it.</div>';
+    return;
+  }
+  grid.innerHTML=watchlistSymbols.map(pair=>{
+    const item=watchlistPrices[pair]||{},change=Number(item.change||0),hasPrice=Number(item.price)>0;
+    return '<article class="watch-card" data-watch-pair="'+pair+'"><div class="watch-card-top"><span class="watch-symbol">'+pair.replace('USDT','')+'<small>/ USDT</small></span><button class="watch-star active" data-watch-toggle="'+pair+'" aria-label="Remove '+pair.replace('USDT','')+' from favorites" title="Remove favorite">★</button></div><div class="watch-name">'+watchlistNames[pair]+'</div><strong class="watch-price">'+(hasPrice?price(item.price):'Waiting for feed…')+'</strong><div class="watch-change '+(change>=0?'up':'down')+'">'+(hasPrice?(change>=0?'+':'')+number(change,2)+'% · 24H':'Connecting to Binance…')+'</div><button class="watch-open" data-watch-open="'+pair+'">View market <span>↗</span></button></article>';
+  }).join('');
+}
+function updateWatchlistTicker(t){
+  if(!['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(t.symbol))return;
+  watchlistPrices[t.symbol]={price:Number(t.lastPrice),change:Number(t.priceChangePercent||0)};
+  renderWatchlist();
+}
+$('watchlistGrid').addEventListener('click',event=>{
+  const toggle=event.target.closest('[data-watch-toggle]');
+  if(toggle){
+    const pair=toggle.dataset.watchToggle;
+    watchlistSymbols=watchlistSymbols.includes(pair)?watchlistSymbols.filter(x=>x!==pair):[...watchlistSymbols,pair];
+    try{localStorage.setItem(WATCHLIST_KEY,JSON.stringify(watchlistSymbols));}catch(error){console.warn('Could not save watchlist',error);}
+    renderWatchlist();return;
+  }
+  const open=event.target.closest('[data-watch-open]');
+  if(open){$('pairSelect').value=open.dataset.watchOpen;selectMarket(open.dataset.watchOpen);window.scrollTo({top:0,behavior:'smooth'});}
+});
+
+
 $('walletBtn').addEventListener('click',()=>notify('Wallet integration is not configured yet.'));
 $('submitOrder').addEventListener('click',openDemoPosition);
 document.querySelectorAll('.side-toggle button').forEach(button=>button.addEventListener('click',()=>{
@@ -107,6 +145,7 @@ function updateTicker(t){
   node.querySelector('b').textContent=price(t.lastPrice);
   const change=Number(t.priceChangePercent||0),badge=node.querySelector('small');
   badge.textContent=(change>=0?'+':'')+number(change,2)+'%';badge.className=change>=0?'up':'down';
+  updateWatchlistTicker(t);
 }
 function updateCandle(k){
   const c={time:k.t,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
@@ -225,4 +264,4 @@ document.querySelectorAll('.tabs button[data-interval]').forEach(button=>button.
 $('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
 window.addEventListener('resize',renderChart);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!socket||socket.readyState>1))connectStreams();});
-renderPortfolio();loadCandles();loadTicker();connectStreams();startDepthPolling();
+renderPortfolio();renderWatchlist();loadCandles();loadTicker();connectStreams();startDepthPolling();
