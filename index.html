@@ -34,6 +34,15 @@
         <div class="ticker" data-ticker="BNBUSDT"><span>BNB/USD</span><b>—</b><small>Loading</small></div>
       </section>
 
+
+      <section class="watchlist-panel panel" id="watchlist">
+        <div class="watchlist-heading"><div><div class="eyebrow">YOUR MARKET RADAR</div><h2>Market watchlist</h2><p>Follow live spot prices. Tap the star to add or remove a market.</p></div><span class="subtle-pill" id="watchlistCount">3 FAVORITES</span></div>
+        <div class="watchlist-grid" id="watchlistGrid" aria-live="polite">
+          <div class="watchlist-loading">Syncing market prices…</div>
+        </div>
+        <p class="watchlist-note">Favorites are saved in this browser. Prices and 24h changes are public Binance Spot market data.</p>
+      </section>
+
       <section class="workspace">
         <div class="panel chart-panel">
           <div class="panel-head"><div><div class="eyebrow">LIVE SPOT MARKET <span class="feed-status" id="feedStatus">CONNECTING…</span></div><div class="pair-title"><h2 id="pairTitle">BTC <span class="muted">/ USDT</span></h2><select id="pairSelect" aria-label="Select market"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="BNBUSDT">BNB / USDT</option></select></div></div><div class="price-block"><strong id="currentPrice">—</strong><span id="priceChange" class="up">Loading 24h change…</span></div></div>
