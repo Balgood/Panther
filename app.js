@@ -9,6 +9,26 @@ const WS='wss://data-stream.binance.vision:443/stream?streams=';
 let symbol='BTCUSDT', interval='15m', candles=[], socket=null, reconnectTimer=null, lastPrice=0, dayStats={};
 const leverage=$('leverage'), sizeInput=$('sizeInput');
 let demoBalance=10000, demoPositions=[], demoActivity=[], nextPositionId=1;
+const DEMO_STORAGE_KEY='panther-demo-account-v1';
+function saveDemoState(){
+  try{
+    localStorage.setItem(DEMO_STORAGE_KEY,JSON.stringify({
+      balance:demoBalance,positions:demoPositions,activity:demoActivity.map(x=>({...x,time:x.time instanceof Date?x.time.toISOString():x.time})),nextPositionId
+    }));
+  }catch(error){console.warn('Could not save demo account locally',error);}
+}
+function loadDemoState(){
+  try{
+    const raw=localStorage.getItem(DEMO_STORAGE_KEY);if(!raw)return;
+    const data=JSON.parse(raw);
+    if(!data||!Number.isFinite(data.balance)||data.balance<0||!Array.isArray(data.positions)||!Array.isArray(data.activity))return;
+    demoBalance=data.balance;
+    demoPositions=data.positions.filter(p=>p&&Number.isInteger(p.id)&&typeof p.symbol==='string'&&['long','short'].includes(p.side)&&[p.notional,p.leverage,p.entry,p.margin].every(v=>Number.isFinite(v)&&v>0)).map(p=>({...p,lastMark:Number.isFinite(p.lastMark)&&p.lastMark>0?p.lastMark:p.entry}));
+    demoActivity=data.activity.filter(x=>x&&typeof x.label==='string'&&typeof x.detail==='string').slice(0,30).map(x=>({...x,time:new Date(x.time)})).filter(x=>!Number.isNaN(x.time.getTime()));
+    nextPositionId=Math.max(Number.isInteger(data.nextPositionId)?data.nextPositionId:1,...demoPositions.map(p=>p.id+1));
+  }catch(error){console.warn('Could not restore demo account',error);}
+}
+loadDemoState();
 const number=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const price=(v)=>{v=Number(v);return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v<1?4:2,maximumFractionDigits:v<1?6:2});};
 const base=()=>symbol.replace('USDT','');
@@ -44,7 +64,7 @@ function openDemoPosition(){
   demoBalance-=margin;
   demoPositions.unshift({id:nextPositionId++,symbol,side,notional,leverage:lev,entry:lastPrice,margin,lastMark:lastPrice});
   demoActivity.unshift({label:'Opened '+side.toUpperCase()+' '+base(),detail:price(notional)+' notional · '+lev+'×',time:new Date()});
-  renderPortfolio();notify('Demo position added to your simulated portfolio.');
+  saveDemoState();renderPortfolio();notify('Demo position added to your simulated portfolio.');
 }
 function positionPnl(p){
   const mark=p.symbol===symbol&&lastPrice>0?lastPrice:(p.lastMark||p.entry);
@@ -56,7 +76,7 @@ function closeDemoPosition(id){
   const p=demoPositions[i],pnl=positionPnl(p);
   demoBalance+=p.margin+pnl;demoPositions.splice(i,1);
   demoActivity.unshift({label:'Closed '+p.side.toUpperCase()+' '+p.symbol.replace('USDT',''),detail:'Realized '+(pnl>=0?'+':'')+price(pnl),time:new Date()});
-  renderPortfolio();notify('Demo position closed.');
+  saveDemoState();renderPortfolio();notify('Demo position closed.');
 }
 function renderPortfolio(){
   const pnl=demoPositions.reduce((s,p)=>s+positionPnl(p),0),locked=demoPositions.reduce((s,p)=>s+p.margin,0);
@@ -70,7 +90,7 @@ function renderPortfolio(){
   $('activityList').innerHTML=demoActivity.length?demoActivity.slice(0,6).map(x=>'<div class="activity-row"><div><b>'+x.label+'</b><small>'+x.detail+'</small></div><time>'+x.time.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+'</time></div>').join(''):'<div class="empty-state">Your demo activity will appear here.</div>';
 }
 $('positionsList').addEventListener('click',e=>{const b=e.target.closest('[data-close-position]');if(b)closeDemoPosition(Number(b.dataset.closePosition));});
-$('resetPortfolio').addEventListener('click',()=>{demoBalance=10000;demoPositions=[];demoActivity=[];renderPortfolio();notify('Demo account reset to $10,000.');});
+$('resetPortfolio').addEventListener('click',()=>{demoBalance=10000;demoPositions=[];demoActivity=[];nextPositionId=1;saveDemoState();renderPortfolio();notify('Demo account reset to $10,000.');});
 
 function setFeed(text,ok=false){$('feedStatus').textContent=text;$('feedStatus').classList.toggle('connected',ok);}
 function setPrice(value){
