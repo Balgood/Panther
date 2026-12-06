@@ -58,6 +58,49 @@ function updateWatchlistTicker(t){
   watchlistPrices[t.symbol]={price:Number(t.lastPrice),change:Number(t.priceChangePercent||0)};
   renderWatchlist();
 }
+
+const ALERTS_KEY='panther-price-alerts-v1';
+let priceAlerts=[];
+try{
+  const savedAlerts=JSON.parse(localStorage.getItem(ALERTS_KEY)||'[]');
+  if(Array.isArray(savedAlerts))priceAlerts=savedAlerts.filter(a=>a&&Number.isInteger(a.id)&&['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(a.symbol)&&['above','below'].includes(a.direction)&&Number.isFinite(a.target)&&a.target>0).slice(0,50);
+}catch(error){console.warn('Could not restore price alerts',error);}
+function savePriceAlerts(){
+  try{localStorage.setItem(ALERTS_KEY,JSON.stringify(priceAlerts));}
+  catch(error){console.warn('Could not save price alerts',error);}
+}
+function renderPriceAlerts(){
+  const list=$('alertList');if(!list)return;
+  $('alertCount').textContent=priceAlerts.filter(a=>!a.triggered).length+' ACTIVE';
+  if(!priceAlerts.length){list.innerHTML='<div class="alert-empty">No alerts yet. Create one to track a target price.</div>';return;}
+  list.innerHTML=priceAlerts.map(a=>'<div class="alert-row"><div class="alert-row-main"><b class="alert-market">'+a.symbol.replace('USDT','')+'/USDT</b><span class="alert-condition">'+(a.direction==='above'?'Rises above':'Falls below')+' <b>'+price(a.target)+'</b></span></div><span class="alert-state '+(a.triggered?'triggered':'')+'">'+(a.triggered?'TRIGGERED':'WAITING')+'</span><button class="alert-remove" type="button" data-remove-alert="'+a.id+'" aria-label="Remove price alert">×</button></div>').join('');
+}
+function checkPriceAlerts(t){
+  const current=Number(t.lastPrice);if(!(current>0))return;
+  let changed=false;
+  priceAlerts.forEach(a=>{
+    if(a.triggered||a.symbol!==t.symbol)return;
+    const hit=a.direction==='above'?current>=a.target:current<=a.target;
+    if(hit){
+      a.triggered=true;changed=true;
+      notify(a.symbol.replace('USDT','')+' reached '+price(current)+' · alert target '+price(a.target));
+    }
+  });
+  if(changed){savePriceAlerts();renderPriceAlerts();}
+}
+$('addAlert').addEventListener('click',()=>{
+  const target=Number($('alertPrice').value),market=$('alertMarket').value,direction=$('alertDirection').value;
+  if(!Number.isFinite(target)||target<=0){notify('Enter a valid target price.');$('alertPrice').focus();return;}
+  if(priceAlerts.length>=50){notify('You can keep up to 50 price alerts.');return;}
+  priceAlerts.unshift({id:Date.now(),symbol:market,direction,target,triggered:false});
+  savePriceAlerts();renderPriceAlerts();$('alertPrice').value='';notify('Price alert created for '+market.replace('USDT','')+'.');
+});
+$('alertList').addEventListener('click',event=>{
+  const remove=event.target.closest('[data-remove-alert]');if(!remove)return;
+  priceAlerts=priceAlerts.filter(a=>a.id!==Number(remove.dataset.removeAlert));
+  savePriceAlerts();renderPriceAlerts();
+});
+renderPriceAlerts();
 $('watchlistGrid').addEventListener('click',event=>{
   const toggle=event.target.closest('[data-watch-toggle]');
   if(toggle){
@@ -146,6 +189,7 @@ function updateTicker(t){
   const change=Number(t.priceChangePercent||0),badge=node.querySelector('small');
   badge.textContent=(change>=0?'+':'')+number(change,2)+'%';badge.className=change>=0?'up':'down';
   updateWatchlistTicker(t);
+  checkPriceAlerts(t);
 }
 function updateCandle(k){
   const c={time:k.t,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
