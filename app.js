@@ -261,7 +261,8 @@ async function selectMarket(next){
 document.querySelectorAll('.tabs button[data-interval]').forEach(button=>button.addEventListener('click',()=>{
   interval=button.dataset.interval;document.querySelectorAll('.tabs button').forEach(item=>item.classList.toggle('selected',item===button));selectMarket(symbol);
 }));
-document.querySelectorAll('.market-choice').forEach(button=>button.addEventListener('click',()=>selectMarket(button.dataset.pair)));\n$('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
+document.querySelectorAll('.market-choice').forEach(button=>button.addEventListener('click',()=>selectMarket(button.dataset.pair)));
+$('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
 window.addEventListener('resize',renderChart);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!socket||socket.readyState>1))connectStreams();});
 renderPortfolio();renderWatchlist();loadCandles();loadTicker();connectStreams();startDepthPolling();
