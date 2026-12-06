@@ -447,3 +447,9 @@ footer .brand-logo{
 .alert-empty{padding:15px;border:1px dashed rgba(174,205,164,.14);border-radius:7px;text-align:center;color:#7e8b7e;font-size:11px}
 @media(max-width:760px){.alert-builder{grid-template-columns:1fr 1fr}.alert-target{grid-column:1/2}.alert-add{grid-column:2/3}}
 @media(max-width:460px){.price-alert-panel{padding:16px 12px}.alert-builder{grid-template-columns:1fr 1fr;gap:9px}.alert-field select,.alert-field input{font-size:10px}.alert-add{padding:0 9px}.alert-row{align-items:flex-start}.alert-row-main{align-items:flex-start;flex-direction:column;gap:4px}}
+
+.alert-heading-actions{display:flex;align-items:center;gap:8px}
+.alert-clear-triggered{height:28px;padding:0 9px;border:1px solid rgba(239,119,119,.22);border-radius:5px;background:rgba(239,119,119,.06);color:#e99a91;font:9px "DM Mono";cursor:pointer;white-space:nowrap}
+.alert-clear-triggered:hover:not(:disabled){background:rgba(239,119,119,.13);border-color:rgba(239,119,119,.4)}
+.alert-clear-triggered:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:460px){.alert-heading-actions{gap:5px}.alert-clear-triggered{padding:0 6px;font-size:8px}}
