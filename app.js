@@ -7,7 +7,7 @@ document.getElementById('submitOrder').addEventListener('click',()=>notify('This
 document.querySelectorAll('.side-toggle button').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('.side-toggle button').forEach(item=>item.classList.remove('active'));
   button.classList.add('active');
-  document.getElementById('submitOrder').firstChild.textContent=button.dataset.side==='long'?'Connect wallet to go long ':'Connect wallet to go short ';
+  document.getElementById('submitOrder').firstChild.textContent=button.dataset.side==='long'?'Preview long · demo ':'Preview short · demo ';
   updateOrderEstimate();
 }));
 const leverage=document.getElementById('leverage');
@@ -139,6 +139,8 @@ function connectStreams(){
 async function selectMarket(next){
   symbol=next;const b=base();
   $('pairTitle').innerHTML=b+' <span class="muted">/ USDT</span>';
+  $('orderMarketLabel').textContent=b+'/USDT · DEMO';
+  document.title='Panther — '+b+'/USDT Demo';
   $('chartLoading').hidden=false;
   if(socket){socket.onclose=null;socket.close();socket=null;}
   candles=[];await Promise.all([loadCandles(),loadTicker()]);connectStreams();
