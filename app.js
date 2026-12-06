@@ -72,6 +72,8 @@ function savePriceAlerts(){
 function renderPriceAlerts(){
   const list=$('alertList');if(!list)return;
   $('alertCount').textContent=priceAlerts.filter(a=>!a.triggered).length+' ACTIVE';
+  const clearButton=$('clearTriggeredAlerts');
+  if(clearButton)clearButton.disabled=!priceAlerts.some(a=>a.triggered);
   if(!priceAlerts.length){list.innerHTML='<div class="alert-empty">No alerts yet. Create one to track a target price.</div>';return;}
   list.innerHTML=priceAlerts.map(a=>'<div class="alert-row"><div class="alert-row-main"><b class="alert-market">'+a.symbol.replace('USDT','')+'/USDT</b><span class="alert-condition">'+(a.direction==='above'?'Rises above':'Falls below')+' <b>'+price(a.target)+'</b></span></div><span class="alert-state '+(a.triggered?'triggered':'')+'">'+(a.triggered?'TRIGGERED':'WAITING')+'</span><button class="alert-remove" type="button" data-remove-alert="'+a.id+'" aria-label="Remove price alert">×</button></div>').join('');
 }
@@ -101,6 +103,11 @@ $('alertList').addEventListener('click',event=>{
   savePriceAlerts();renderPriceAlerts();
 });
 renderPriceAlerts();
+$('clearTriggeredAlerts').addEventListener('click',()=>{
+  const before=priceAlerts.length;
+  priceAlerts=priceAlerts.filter(a=>!a.triggered);
+  if(priceAlerts.length!==before){savePriceAlerts();renderPriceAlerts();notify('Triggered alerts cleared.');}
+});
 $('watchlistGrid').addEventListener('click',event=>{
   const toggle=event.target.closest('[data-watch-toggle]');
   if(toggle){
