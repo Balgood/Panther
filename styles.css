@@ -349,3 +349,43 @@ footer .brand-logo{
 .depth-pressure-legend .bid-key{background:#b8ef70}
 .depth-pressure-legend .ask-key{background:#ef7777}
 @media(max-width:600px){.depth-pressure{padding:11px 10px}.depth-pressure-head small{display:block;margin:4px 0 0}}
+
+
+/* ── Interactive live market watchlist ── */
+.watchlist-panel{
+  margin:18px 0 22px;padding:22px;
+  background:linear-gradient(145deg,rgba(17,24,19,.96),rgba(9,14,11,.98));
+}
+.watchlist-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.watchlist-heading h2{margin:6px 0 3px;font:600 21px "Fredoka","Nunito",sans-serif;letter-spacing:-.03em}
+.watchlist-heading p{margin:0;color:var(--muted);font-size:11px}
+.watchlist-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.watch-card{
+  min-width:0;padding:15px;border:1px solid rgba(174,205,164,.12);
+  border-radius:9px;background:linear-gradient(145deg,rgba(5,10,7,.62),rgba(15,22,17,.68));
+  transition:border-color .2s ease,transform .2s ease,background .2s ease;
+}
+.watch-card:hover{border-color:rgba(194,255,114,.3);transform:translateY(-2px);background:rgba(194,255,114,.025)}
+.watch-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.watch-symbol{font:500 13px "DM Mono";color:#edf5e9}
+.watch-symbol small{margin-left:3px;color:#7f8c80;font-size:9px}
+.watch-star{width:27px;height:27px;border:1px solid rgba(194,255,114,.17);border-radius:6px;background:rgba(194,255,114,.07);color:var(--lime);cursor:pointer;font-size:15px;line-height:1}
+.watch-star:hover{background:rgba(194,255,114,.16)}
+.watch-name{margin-top:8px;color:#819082;font-size:10px}
+.watch-price{display:block;margin-top:11px;color:#f0f6ed;font:500 18px "DM Mono";letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-change{margin-top:6px;font:10px "DM Mono"}
+.watch-open{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:8px 0 0;border:0;border-top:1px solid rgba(174,205,164,.09);background:none;color:#b8c7b5;font:10px "Nunito";cursor:pointer;text-align:left}
+.watch-open:hover{color:var(--lime)}
+.watch-open span{font-size:13px}
+.watchlist-empty,.watchlist-loading{grid-column:1/-1;padding:22px 12px;text-align:center;border:1px dashed rgba(174,205,164,.15);border-radius:8px;color:#879487;font-size:11px}
+.watchlist-note{margin:13px 0 0;color:#758176;font-size:10px}
+@media(max-width:900px){.watchlist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .watchlist-panel{padding:16px 12px}
+  .watchlist-heading{align-items:flex-start}
+  .watchlist-heading h2{font-size:19px}
+  .watchlist-heading p{max-width:245px;line-height:1.5}
+  .watchlist-grid{gap:8px}
+  .watch-card{padding:12px}
+  .watch-price{font-size:15px}
+}
