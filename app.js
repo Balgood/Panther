@@ -75,7 +75,12 @@ function renderPriceAlerts(){
   const clearButton=$('clearTriggeredAlerts');
   if(clearButton)clearButton.disabled=!priceAlerts.some(a=>a.triggered);
   if(!priceAlerts.length){list.innerHTML='<div class="alert-empty">No alerts yet. Create one to track a target price.</div>';return;}
-  list.innerHTML=priceAlerts.map(a=>'<div class="alert-row"><div class="alert-row-main"><b class="alert-market">'+a.symbol.replace('USDT','')+'/USDT</b><span class="alert-condition">'+(a.direction==='above'?'Rises above':'Falls below')+' <b>'+price(a.target)+'</b></span></div><span class="alert-state '+(a.triggered?'triggered':'')+'">'+(a.triggered?'TRIGGERED':'WAITING')+'</span><button class="alert-remove" type="button" data-remove-alert="'+a.id+'" aria-label="Remove price alert">×</button></div>').join('');
+  list.innerHTML=priceAlerts.map(a=>{
+    const current=watchlistPrices[a.symbol]?.price;
+    const distance=current>0?Math.abs(a.target-current)/current*100:null;
+    const live=current>0?'<span class="alert-live-price">LIVE '+price(current)+(distance===null?'':' · '+number(distance,2)+'% FROM TARGET')+'</span>':'<span class="alert-live-price">WAITING FOR LIVE PRICE</span>';
+    return '<div class="alert-row"><div class="alert-row-main"><b class="alert-market">'+a.symbol.replace('USDT','')+'/USDT</b><span class="alert-condition">'+(a.direction==='above'?'Rises above':'Falls below')+' <b>'+price(a.target)+'</b></span>'+live+'</div><span class="alert-state '+(a.triggered?'triggered':'')+'">'+(a.triggered?'TRIGGERED':'WAITING')+'</span><button class="alert-remove" type="button" data-remove-alert="'+a.id+'" aria-label="Remove price alert">×</button></div>';
+  }).join('');
 }
 function checkPriceAlerts(t){
   const current=Number(t.lastPrice);if(!(current>0))return;
@@ -197,6 +202,7 @@ function updateTicker(t){
   badge.textContent=(change>=0?'+':'')+number(change,2)+'%';badge.className=change>=0?'up':'down';
   updateWatchlistTicker(t);
   checkPriceAlerts(t);
+  renderPriceAlerts();
 }
 function updateCandle(k){
   const c={time:k.t,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
