@@ -1,0 +1,134 @@
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
+import "./wallet.css";
+
+const PRIVY_APP_ID = "cmxchxdkp02k60hjtzghr39q4";
+
+const chainNames = {
+  1: "Ethereum",
+  10: "Optimism",
+  56: "BNB Chain",
+  137: "Polygon",
+  8453: "Base",
+  42161: "Arbitrum",
+  43114: "Avalanche"
+};
+const nativeSymbols = {
+  1: "ETH", 10: "ETH", 56: "BNB", 137: "POL",
+  8453: "ETH", 42161: "ETH", 43114: "AVAX"
+};
+const shortAddress = (address) => address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "";
+
+function WalletControl() {
+  const { ready, authenticated, login, logout } = usePrivy();
+  const { ready: walletsReady, wallets } = useWallets();
+  const [details, setDetails] = useState({ network: "—", balance: "—" });
+  const [busy, setBusy] = useState(false);
+  const wallet = wallets.find((item) => item.chainType === "ethereum");
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadDetails() {
+      if (!authenticated || !wallet || !walletsReady) {
+        setDetails({ network: "—", balance: "—" });
+        return;
+      }
+      try {
+        const provider = await wallet.getEthereumProvider();
+        const [chainHex, rawBalance] = await Promise.all([
+          provider.request({ method: "eth_chainId" }),
+          provider.request({ method: "eth_getBalance", params: [wallet.address, "latest"] })
+        ]);
+        const chainId = Number.parseInt(chainHex, 16);
+        const balance = Number(BigInt(rawBalance)) / 1e18;
+        if (!cancelled) {
+          setDetails({
+            network: chainNames[chainId] || `Chain ${chainId}`,
+            balance: `${balance.toLocaleString("en-US", { maximumFractionDigits: 6 })} ${nativeSymbols[chainId] || "native"}`
+          });
+        }
+      } catch (error) {
+        console.warn("Privy wallet details unavailable", error);
+        if (!cancelled) setDetails({ network: "Connected", balance: "Unavailable" });
+      }
+    }
+    loadDetails();
+    return () => { cancelled = true; };
+  }, [authenticated, wallet, walletsReady]);
+
+  const handleLogin = async () => {
+    setBusy(true);
+    try { await login(); }
+    catch (error) { console.error("Privy login failed", error); }
+    finally { setBusy(false); }
+  };
+
+  const handleLogout = async () => {
+    setBusy(true);
+    try { await logout(); }
+    catch (error) { console.error("Privy logout failed", error); }
+    finally { setBusy(false); }
+  };
+
+  if (!ready || !walletsReady) {
+    return <button className="wallet-btn privy-wallet-btn" disabled>Loading wallet…</button>;
+  }
+
+  if (!authenticated) {
+    return (
+      <button className="wallet-btn privy-wallet-btn" onClick={handleLogin} disabled={busy}>
+        {busy ? "Opening…" : "Connect wallet"} <span>↗</span>
+      </button>
+    );
+  }
+
+  if (!wallet) {
+    return (
+      <button className="wallet-btn privy-wallet-btn" onClick={handleLogin} disabled={busy}>
+        Preparing wallet…
+      </button>
+    );
+  }
+
+  return (
+    <div className="privy-wallet-wrap">
+      <button className="wallet-btn privy-wallet-btn connected" onClick={() => document.getElementById("privy-wallet-details")?.classList.toggle("open")}>
+        <i /> {shortAddress(wallet.address)} <span>⌄</span>
+      </button>
+      <div className="privy-wallet-popover" id="privy-wallet-details">
+        <div className="privy-wallet-status"><i /> WALLET CONNECTED VIA PRIVY</div>
+        <strong>{shortAddress(wallet.address)}</strong>
+        <div className="privy-wallet-meta"><span>NETWORK</span><b>{details.network}</b></div>
+        <div className="privy-wallet-meta"><span>NATIVE BALANCE</span><b>{details.balance}</b></div>
+        <button className="privy-disconnect" onClick={handleLogout} disabled={busy}>
+          {busy ? "Disconnecting…" : "Disconnect wallet"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PantherWalletApp() {
+  return (
+    <PrivyProvider
+      appId={PRIVY_APP_ID}
+      config={{
+        loginMethods: ["wallet", "email", "google"],
+        appearance: {
+          theme: "dark",
+          accentColor: "#c2ff72",
+          logo: "https://iili.io/ox5dEsR.png",
+          showWalletLoginFirst: true
+        },
+        embeddedWallets: {
+          ethereum: { createOnLogin: "users-without-wallets" }
+        }
+      }}
+    >
+      <WalletControl />
+    </PrivyProvider>
+  );
+}
+
+createRoot(document.getElementById("wallet-root")).render(<PantherWalletApp />);
