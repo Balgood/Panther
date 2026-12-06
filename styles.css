@@ -441,6 +441,7 @@ footer .brand-logo{
 .alert-market{font:600 11px "DM Mono";color:#e8f0e5;white-space:nowrap}
 .alert-condition{font-size:11px;color:#98a696}
 .alert-condition b{font:500 11px "DM Mono";color:var(--lime)}
+.alert-live-price{font:9px "DM Mono";color:#7f9180;white-space:nowrap}
 .alert-state{font:9px "DM Mono";color:#91a18e;white-space:nowrap}
 .alert-state.triggered{color:#f2c76b}
 .alert-remove{width:27px;height:27px;border:1px solid rgba(239,119,119,.2);border-radius:5px;background:rgba(239,119,119,.06);color:#e98a82;cursor:pointer;font-size:15px}
