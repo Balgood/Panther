@@ -8,10 +8,34 @@ document.querySelectorAll('.side-toggle button').forEach(button=>button.addEvent
   document.querySelectorAll('.side-toggle button').forEach(item=>item.classList.remove('active'));
   button.classList.add('active');
   document.getElementById('submitOrder').firstChild.textContent=button.dataset.side==='long'?'Connect wallet to go long ':'Connect wallet to go short ';
+  updateOrderEstimate();
 }));
 const leverage=document.getElementById('leverage');
-leverage.addEventListener('input',()=>document.getElementById('levValue').textContent=leverage.value+'×');
-document.querySelectorAll('.quick-sizes button').forEach(button=>button.addEventListener('click',()=>{document.getElementById('sizeInput').value=button.dataset.size;}));
+leverage.addEventListener('input',()=>{
+  document.getElementById('levValue').textContent=leverage.value+'×';
+  updateOrderEstimate();
+});
+const sizeInput=document.getElementById('sizeInput');
+sizeInput.addEventListener('input',updateOrderEstimate);
+document.querySelectorAll('.quick-sizes button').forEach(button=>button.addEventListener('click',()=>{
+  sizeInput.value=button.dataset.size;
+  updateOrderEstimate();
+}));
+function updateOrderEstimate(){
+  const notional=Number(sizeInput.value), lev=Number(leverage.value)||1;
+  const side=document.querySelector('.side-toggle button.active')?.dataset.side||'long';
+  const valid=Number.isFinite(notional)&&notional>0&&lastPrice>0;
+  $('requiredMargin').textContent=valid?price(notional/lev):'—';
+  $('estimatedFee').textContent=valid?price(notional*0.0005):'—';
+  if(valid){
+    // Educational approximation only; actual liquidation depends on venue rules and account margin.
+    const maintenance=0.005;
+    const liq=side==='long'
+      ? lastPrice*Math.max(0,1-(1/lev)+maintenance)
+      : lastPrice*(1+(1/lev)-maintenance);
+    $('liquidationPrice').textContent=price(liq);
+  }else $('liquidationPrice').textContent='—';
+}
 
 const API='https://data-api.binance.vision/api/v3';
 const WS='wss://data-stream.binance.vision:443/stream?streams=';
@@ -22,7 +46,7 @@ const number=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,
 const price=(v)=>{v=Number(v);return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v<1?4:2,maximumFractionDigits:v<1?6:2})};
 const base=()=>symbol.replace('USDT','');
 function setFeed(text,ok=false){$('feedStatus').textContent=text;$('feedStatus').classList.toggle('connected',ok)}
-function setPrice(value){lastPrice=Number(value);$('currentPrice').textContent=price(lastPrice);$('orderPrice').textContent=price(lastPrice)}
+function setPrice(value){lastPrice=Number(value);$('currentPrice').textContent=price(lastPrice);$('orderPrice').textContent=price(lastPrice);updateOrderEstimate()}
 function update24h(t){
   dayStats=t;
   const change=Number(t.priceChangePercent||0), el=$('priceChange');
