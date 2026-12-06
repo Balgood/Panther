@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b0a" />
+  <meta name="description" content="Panther — a fast, focused perpetual markets terminal." />
+  <title>Panther — Perpetual Markets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">P</span><span>PANTHER</span><small>PERPS</small></a>
+      <nav class="main-nav"><a class="active" href="#trade">Trade</a><a href="#markets">Markets</a><a href="#portfolio">Portfolio</a></nav>
+      <div class="top-actions"><span class="network"><i></i> TESTNET</span><button class="wallet-btn" id="walletBtn">Connect wallet <span>↗</span></button></div>
+    </header>
+
+    <main id="trade">
+      <section class="intro">
+        <div><div class="eyebrow"><span class="live-dot"></span> DECENTRALIZED PERPETUALS</div><h1>Trade without<br><em>the noise.</em></h1><p class="subhead">A sharper way to access perpetual markets. Fast execution, transparent markets, and control that stays yours.</p></div>
+        <div class="hero-stat"><span>MARKETS LIVE</span><strong>24<span>/7</span></strong><small>Always on. Always open.</small></div>
+      </section>
+
+      <section class="market-strip" id="markets">
+        <div class="strip-label">MARKET OVERVIEW <span class="live-dot"></span></div>
+        <div class="ticker"><span>BTC/USD</span><b>$67,420.80</b><small class="up">+2.41%</small></div>
+        <div class="ticker"><span>ETH/USD</span><b>$3,512.64</b><small class="up">+1.82%</small></div>
+        <div class="ticker"><span>SOL/USD</span><b>$184.29</b><small class="down">−0.64%</small></div>
+        <div class="ticker"><span>ARB/USD</span><b>$1.184</b><small class="up">+0.93%</small></div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel chart-panel">
+          <div class="panel-head"><div><div class="eyebrow">MARKET / PERPETUAL</div><h2>BTC <span class="muted">/ USD</span></h2></div><div class="price-block"><strong>$67,420.80</strong><span class="up">+$1,586.20 (2.41%)</span></div></div>
+          <div class="chart-toolbar"><div class="tabs"><button class="selected">15m</button><button>1H</button><button>4H</button><button>1D</button></div><span class="chart-tools">⌁ &nbsp; Indicators &nbsp; ↗</span></div>
+          <div class="chart-wrap">
+            <div class="chart-grid"><span>68,000</span><span>67,500</span><span>67,000</span><span>66,500</span><span>66,000</span></div>
+            <svg class="chart" viewBox="0 0 900 330" preserveAspectRatio="none" role="img" aria-label="Illustrative BTC price chart">
+              <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b8f36b" stop-opacity=".22"/><stop offset="1" stop-color="#b8f36b" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 260 L35 246 70 258 105 218 140 228 175 195 210 207 245 178 280 190 315 153 350 172 385 140 420 152 455 116 490 132 525 103 560 122 595 91 630 108 665 75 700 92 735 61 770 81 805 43 840 56 900 25 L900 330 L0 330Z" fill="url(#area)"/>
+              <path d="M0 260 L35 246 70 258 105 218 140 228 175 195 210 207 245 178 280 190 315 153 350 172 385 140 420 152 455 116 490 132 525 103 560 122 595 91 630 108 665 75 700 92 735 61 770 81 805 43 840 56 900 25" fill="none" stroke="#b8f36b" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+              <line x1="0" y1="85" x2="900" y2="85" stroke="#b8f36b" stroke-dasharray="5 5" opacity=".45"/>
+              <circle cx="900" cy="25" r="5" fill="#b8f36b"/>
+            </svg>
+            <div class="chart-time"><span>09:00</span><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span></div>
+          </div>
+          <div class="chart-foot"><span>OPEN <b>66,104.20</b></span><span>HIGH <b class="up">67,892.00</b></span><span>LOW <b>65,980.50</b></span><span>VOLUME <b>1.28B</b></span></div>
+        </div>
+
+        <aside class="panel order-panel">
+          <div class="order-head"><div class="eyebrow">PLACE ORDER</div><span class="subtle-pill">BTC-PERP</span></div>
+          <div class="side-toggle"><button class="long active" data-side="long">Long / Buy</button><button class="short" data-side="short">Short / Sell</button></div>
+          <label class="field-label">ORDER TYPE <span>ⓘ</span></label>
+          <div class="select-like">Market <span>⌄</span></div>
+          <div class="field-row"><label class="field-label">SIZE</label><span class="field-hint">Available: —</span></div>
+          <div class="input-box"><input id="sizeInput" type="number" min="0" placeholder="0.00" /><span>USD</span></div>
+          <div class="quick-sizes"><button data-size="25">25%</button><button data-size="50">50%</button><button data-size="75">75%</button><button data-size="100">MAX</button></div>
+          <div class="field-row"><label class="field-label">LEVERAGE</label><b class="lev-value" id="levValue">10×</b></div>
+          <input class="range" id="leverage" type="range" min="1" max="50" value="10" />
+          <div class="range-labels"><span>1×</span><span>25×</span><span>50×</span></div>
+          <div class="summary"><div><span>Estimated price</span><b>$67,420.80</b></div><div><span>Est. liquidation</span><b>—</b></div><div><span>Trading fee</span><b>0.05%</b></div></div>
+          <button class="submit-order" id="submitOrder">Connect wallet to trade <span>→</span></button>
+          <p class="disclaimer">Trading involves risk. Review your position before placing an order.</p>
+        </aside>
+      </section>
+
+      <section class="panel lower-panel" id="portfolio">
+        <div class="lower-heading"><div><div class="eyebrow">MARKET DEPTH</div><h2>Order book</h2></div><span class="subtle-pill">BTC / USD</span></div>
+        <div class="book-columns"><div><div class="book-head"><span>PRICE (USD)</span><span>SIZE (BTC)</span><span>TOTAL</span></div><div class="book-row sell"><b>67,428.20</b><span>0.842</span><span>56,774</span></div><div class="book-row sell"><b>67,426.10</b><span>1.204</span><span>81,212</span></div><div class="book-row sell"><b>67,423.80</b><span>0.621</span><span>41,895</span></div></div><div><div class="book-head"><span>PRICE (USD)</span><span>SIZE (BTC)</span><span>TOTAL</span></div><div class="book-row buy"><b>67,418.40</b><span>1.102</span><span>74,316</span></div><div class="book-row buy"><b>67,416.20</b><span>0.764</span><span>51,510</span></div><div class="book-row buy"><b>67,412.90</b><span>1.538</span><span>103,697</span></div></div></div>
+      </section>
+      <footer><a class="brand" href="#"><span class="brand-mark">P</span><span>PANTHER</span><small>PERPS</small></a><span>BUILT FOR THE NEXT MOVE.</span><span>© 2026 PANTHER</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
