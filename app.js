@@ -169,9 +169,14 @@ function connectStreams(){
 let depthTimer=null,depthBusy=false;
 function renderDepthSide(target,levels,side){
   let cumulative=0;
-  $(target).innerHTML=levels.map(level=>{
+  const rows=levels.slice(0,8).map(level=>{
     const p=Number(level[0]),q=Number(level[1]);cumulative+=q;
-    return '<div class="book-row '+side+'"><b>'+number(p,p<1?6:2)+'</b><span>'+number(q,4)+'</span><span>'+number(cumulative,4)+'</span></div>';
+    return {price:p,size:q,total:cumulative};
+  });
+  const maxTotal=rows.length?rows[rows.length-1].total:0;
+  $(target).innerHTML=rows.map(row=>{
+    const depth=maxTotal>0?Math.max(3,Math.min(100,row.total/maxTotal*100)):0;
+    return '<div class="book-row '+side+'" style="--depth:'+depth.toFixed(2)+'%"><b>'+number(row.price,row.price<1?6:2)+'</b><span>'+number(row.size,4)+'</span><span>'+number(row.total,4)+'</span></div>';
   }).join('')||'<div class="empty-state">No depth available.</div>';
 }
 async function loadDepth(){
