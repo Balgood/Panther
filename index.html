@@ -78,8 +78,10 @@
       </section>
 
       <section class="panel lower-panel" id="orderbook">
-        <div class="lower-heading"><div><div class="eyebrow">ORDER BOOK PREVIEW</div><h2>Sample depth</h2></div><span class="subtle-pill">SAMPLE DEPTH · NOT LIVE</span></div>
-        <div class="book-columns"><div><div class="book-head"><span>PRICE (USD)</span><span>SIZE (BTC)</span><span>TOTAL</span></div><div class="book-row sell"><b>67,428.20</b><span>0.842</span><span>56,774</span></div><div class="book-row sell"><b>67,426.10</b><span>1.204</span><span>81,212</span></div><div class="book-row sell"><b>67,423.80</b><span>0.621</span><span>41,895</span></div></div><div><div class="book-head"><span>PRICE (USD)</span><span>SIZE (BTC)</span><span>TOTAL</span></div><div class="book-row buy"><b>67,418.40</b><span>1.102</span><span>74,316</span></div><div class="book-row buy"><b>67,416.20</b><span>0.764</span><span>51,510</span></div><div class="book-row buy"><b>67,412.90</b><span>1.538</span><span>103,697</span></div></div></div>
+        <div class="lower-heading"><div><div class="eyebrow">LIVE ORDER BOOK</div><h2>Market depth</h2></div><span class="subtle-pill" id="bookStatus">LOADING DEPTH…</span></div>
+        <div class="book-summary"><span>PAIR <b id="bookPair">BTC/USDT</b></span><span>SPREAD <b id="bookSpread">—</b></span><span>UPDATED <b id="bookUpdated">—</b></span></div>
+        <div class="book-columns"><div><div class="book-head"><span>ASK PRICE (USDT)</span><span>SIZE (<span class="bookAsset">BTC</span>)</span><span>TOTAL</span></div><div id="askBook"><div class="empty-state">Loading asks…</div></div></div><div><div class="book-head"><span>BID PRICE (USDT)</span><span>SIZE (<span class="bookAsset">BTC</span>)</span><span>TOTAL</span></div><div id="bidBook"><div class="empty-state">Loading bids…</div></div></div></div>
+        <p class="portfolio-note">Public Binance Spot depth snapshot, refreshed every 3 seconds. This is market data only; Panther does not route or execute orders.</p>
       </section>
       <footer><a class="brand" href="#"><span class="brand-mark">P</span><span>PANTHER</span><small>PERPS</small></a><span>BUILT FOR THE NEXT MOVE.</span><span>© 2026 PANTHER</span></footer>
     </main>
