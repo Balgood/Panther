@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b0a" />
-  <meta name="description" content="Panther — a fast, focused perpetual markets terminal." />
-  <title>Panther — Perpetual Markets</title>
+  <meta name="description" content="Panther — a live crypto market-data terminal and trading UI demo." />
+  <title>Panther — Market Terminal Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,12 +16,12 @@
     <header class="topbar">
       <a class="brand" href="#"><span class="brand-mark">P</span><span>PANTHER</span><small>PERPS</small></a>
       <nav class="main-nav"><a class="active" href="#trade">Trade</a><a href="#markets">Markets</a><a href="#portfolio">Portfolio</a></nav>
-      <div class="top-actions"><span class="network"><i></i> TESTNET</span><button class="wallet-btn" id="walletBtn">Connect wallet <span>↗</span></button></div>
+      <div class="top-actions"><span class="network"><i></i> DEMO MODE</span><button class="wallet-btn" id="walletBtn">Connect wallet <span>↗</span></button></div>
     </header>
 
     <main id="trade">
       <section class="intro">
-        <div><div class="eyebrow"><span class="live-dot"></span> DECENTRALIZED PERPETUALS</div><h1>Trade without<br><em>the noise.</em></h1><p class="subhead">A sharper way to access perpetual markets. Fast execution, transparent markets, and control that stays yours.</p></div>
+        <div><div class="eyebrow"><span class="live-dot"></span> LIVE SPOT DATA · TRADING UI DEMO</div><h1>Trade without<br><em>the noise.</em></h1><p class="subhead">A focused crypto market terminal powered by public spot-market data. Explore live prices and test order sizing in a simulated interface — no wallet or real trades required.</p></div>
         <div class="hero-stat"><span>MARKETS LIVE</span><strong>24<span>/7</span></strong><small>Always on. Always open.</small></div>
       </section>
 
@@ -46,7 +46,7 @@
         </div>
 
         <aside class="panel order-panel">
-          <div class="order-head"><div class="eyebrow">PLACE ORDER</div><span class="subtle-pill">BTC-PERP</span></div>
+          <div class="order-head"><div class="eyebrow">PLACE ORDER</div><span class="subtle-pill" id="orderMarketLabel">BTC/USDT · DEMO</span></div>
           <div class="side-toggle"><button class="long active" data-side="long">Long / Buy</button><button class="short" data-side="short">Short / Sell</button></div>
           <label class="field-label">ORDER TYPE <span>ⓘ</span></label>
           <div class="select-like">Market <span>⌄</span></div>
@@ -57,7 +57,7 @@
           <input class="range" id="leverage" type="range" min="1" max="50" value="10" />
           <div class="range-labels"><span>1×</span><span>25×</span><span>50×</span></div>
           <div class="summary"><div><span>Estimated entry</span><b id="orderPrice">—</b></div><div><span>Required margin</span><b id="requiredMargin">—</b></div><div><span>Illustrative liq. price</span><b id="liquidationPrice">—</b></div><div><span>Estimated fee (0.05%)</span><b id="estimatedFee">—</b></div></div>
-          <button class="submit-order" id="submitOrder">Connect wallet to trade <span>→</span></button>
+          <button class="submit-order" id="submitOrder">Preview order · demo <span>→</span></button>
           <p class="disclaimer">Demo estimates only — no wallet, exchange margin rules, or order execution is connected.</p>
         </aside>
       </section>
