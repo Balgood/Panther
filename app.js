@@ -188,7 +188,7 @@ async function connectWalletConnect(){
     const {default: EthereumProvider}=await import('https://esm.sh/@walletconnect/ethereum-provider');
     const provider=await EthereumProvider.init({
       projectId,chains:[1,10,137,42161,8453,56,43114],showQrModal:true,
-      methods:['eth_sendTransaction','personal_sign','eth_signTypedData','eth_signTypedData_v4'],
+      methods:['eth_chainId','eth_accounts','eth_getBalance'],
       events:['chainChanged','accountsChanged'],
       metadata:{name:'Panther',description:'Panther Web3 market terminal',url:location.origin,icons:['https://iili.io/ox5dEsR.png']}
     });
