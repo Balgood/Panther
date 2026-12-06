@@ -43,6 +43,18 @@
         <p class="watchlist-note">Favorites are saved in this browser. Prices and 24h changes are public Binance Spot market data.</p>
       </section>
 
+      <section class="price-alert-panel panel" id="priceAlerts">
+        <div class="watchlist-heading"><div><div class="eyebrow">PERSONAL PRICE SIGNALS</div><h2>Price alerts</h2><p>Get an on-screen alert when a spot price reaches your target.</p></div><span class="subtle-pill" id="alertCount">0 ACTIVE</span></div>
+        <div class="alert-builder">
+          <label class="alert-field"><span>MARKET</span><select id="alertMarket"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="BNBUSDT">BNB / USDT</option></select></label>
+          <label class="alert-field"><span>CONDITION</span><select id="alertDirection"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label>
+          <label class="alert-field alert-target"><span>TARGET PRICE (USDT)</span><input id="alertPrice" type="number" min="0" step="any" placeholder="Enter target price"></label>
+          <button class="alert-add" id="addAlert" type="button">Create alert <span>＋</span></button>
+        </div>
+        <div class="alert-list" id="alertList" aria-live="polite"><div class="alert-empty">No alerts yet. Create one to track a target price.</div></div>
+        <p class="watchlist-note">Alerts run only while this page is open and market data is updating. They are saved in this browser; no push notifications are sent.</p>
+      </section>
+
       <section class="workspace">
         <div class="panel chart-panel">
           <div class="panel-head"><div><div class="eyebrow">LIVE SPOT MARKET <span class="feed-status" id="feedStatus">CONNECTING…</span></div><div class="pair-title"><h2 id="pairTitle">BTC <span class="muted">/ USDT</span></h2><div class="market-picker" id="marketPicker" role="group" aria-label="Choose spot market"><button class="market-choice active" type="button" data-pair="BTCUSDT" aria-pressed="true"><span class="coin-mark bitcoin">₿</span><span><b>BTC</b><small>Bitcoin</small></span></button><button class="market-choice" type="button" data-pair="ETHUSDT" aria-pressed="false"><span class="coin-mark ethereum">Ξ</span><span><b>ETH</b><small>Ethereum</small></span></button><button class="market-choice" type="button" data-pair="SOLUSDT" aria-pressed="false"><span class="coin-mark solana">◎</span><span><b>SOL</b><small>Solana</small></span></button><button class="market-choice" type="button" data-pair="BNBUSDT" aria-pressed="false"><span class="coin-mark bnb">◆</span><span><b>BNB</b><small>BNB</small></span></button></div><select id="pairSelect" class="market-select-accessible" aria-label="Select market"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="BNBUSDT">BNB / USDT</option></select></div></div><div class="price-block"><strong id="currentPrice">—</strong><span id="priceChange" class="up">Loading 24h change…</span></div></div>
