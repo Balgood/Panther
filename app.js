@@ -187,10 +187,15 @@ async function loadTicker(){
     const symbols=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'];
     const results=await Promise.all(symbols.map(s=>fetch(API+'/ticker/24hr?symbol='+s,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Ticker HTTP '+r.status);return r.json();})));
     results.forEach(t=>{updateTicker(t);if(t.symbol===symbol){update24h(t);setPrice(t.lastPrice);}});
-  }catch(e){console.warn('Ticker REST unavailable',e);}
+    if(!socket||socket.readyState!==WebSocket.OPEN)setFeed('REST BACKUP',true);
+  }catch(e){
+    if(!socket||socket.readyState!==WebSocket.OPEN)setFeed('REST ERROR');
+    console.warn('Ticker REST unavailable',e);
+  }
 }
 function connectStreams(){
   clearTimeout(reconnectTimer);if(socket){socket.onclose=null;socket.close();}
+  setFeed('CONNECTING');
   const streams=[symbol.toLowerCase()+'@kline_'+interval,...['btcusdt','ethusdt','solusdt','bnbusdt'].map(s=>s+'@ticker')];
   try{socket=new WebSocket(WS+streams.join('/'));}
   catch(e){setFeed('WS ERROR');reconnectTimer=setTimeout(connectStreams,5000);return;}
@@ -265,4 +270,4 @@ document.querySelectorAll('.market-choice').forEach(button=>button.addEventListe
 $('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
 window.addEventListener('resize',renderChart);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!socket||socket.readyState>1))connectStreams();});
-renderPortfolio();renderWatchlist();loadCandles();loadTicker();connectStreams();startDepthPolling();
+renderPortfolio();renderWatchlist();loadCandles();loadTicker();setInterval(loadTicker,15000);connectStreams();startDepthPolling();
