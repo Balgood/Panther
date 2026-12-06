@@ -305,3 +305,24 @@ footer .brand-logo{width:27px;height:27px;flex-basis:27px}
 .brand-logo {
   transform: scaleX(-1);
 }
+
+
+/* ── High-contrast Panther brand treatment ── */
+.brand-logo{
+  background:linear-gradient(145deg,#e7ffc9 0%,#c8f79a 55%,#a9e86c 100%);
+  padding:4px;
+  border:1px solid rgba(235,255,218,.82);
+  border-radius:9px;
+  box-shadow:0 0 0 3px rgba(194,255,114,.075),0 0 22px rgba(194,255,114,.24),0 3px 10px rgba(0,0,0,.38);
+  filter:none;
+}
+footer .brand-logo{
+  padding:3px;
+  border-radius:8px;
+  box-shadow:0 0 0 2px rgba(194,255,114,.07),0 0 16px rgba(194,255,114,.18);
+}
+.topbar .brand span,footer .brand span{
+  color:#f4f8ef;
+  text-shadow:0 1px 14px rgba(194,255,114,.12);
+}
+.topbar .brand small,footer .brand small{color:#a6b59f}
