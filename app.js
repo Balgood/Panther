@@ -165,11 +165,44 @@ function connectStreams(){
   socket.onerror=()=>setFeed('WS ERROR');
   socket.onclose=()=>{setFeed('RECONNECTING');reconnectTimer=setTimeout(connectStreams,5000);};
 }
+
+let depthTimer=null,depthBusy=false;
+function renderDepthSide(target,levels,side){
+  let cumulative=0;
+  $(target).innerHTML=levels.map(level=>{
+    const p=Number(level[0]),q=Number(level[1]);cumulative+=q;
+    return '<div class="book-row '+side+'"><b>'+number(p,p<1?6:2)+'</b><span>'+number(q,4)+'</span><span>'+number(cumulative,4)+'</span></div>';
+  }).join('')||'<div class="empty-state">No depth available.</div>';
+}
+async function loadDepth(){
+  if(depthBusy)return;depthBusy=true;
+  try{
+    const response=await fetch(API+'/depth?symbol='+symbol+'&limit=10',{cache:'no-store'});
+    if(!response.ok)throw new Error('Depth HTTP '+response.status);
+    const data=await response.json(),asks=data.asks||[],bids=data.bids||[];
+    if(!asks.length||!bids.length)throw new Error('Empty order book');
+    renderDepthSide('askBook',asks.slice(0,8),'sell');
+    renderDepthSide('bidBook',bids.slice(0,8),'buy');
+    const bestAsk=Number(asks[0][0]),bestBid=Number(bids[0][0]);
+    $('bookPair').textContent=base()+'/USDT';
+    $('bookSpread').textContent=price(bestAsk-bestBid)+' ('+number((bestAsk-bestBid)/bestBid*100,3)+'%)';
+    $('bookUpdated').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});
+    $('bookStatus').textContent='LIVE SNAPSHOT · 3S';
+    document.querySelectorAll('.bookAsset').forEach(el=>el.textContent=base());
+  }catch(error){
+    $('bookStatus').textContent='DEPTH UNAVAILABLE';
+    console.warn('Order book depth unavailable',error);
+  }finally{depthBusy=false;}
+}
+function startDepthPolling(){
+  clearInterval(depthTimer);loadDepth();depthTimer=setInterval(loadDepth,3000);
+}
+
 async function selectMarket(next){
   symbol=next;const b=base();$('pairTitle').innerHTML=b+' <span class="muted">/ USDT</span>';
   $('orderMarketLabel').textContent=b+'/USDT · DEMO';document.title='Panther — '+b+'/USDT Demo';
   $('chartLoading').hidden=false;if(socket){socket.onclose=null;socket.close();socket=null;}
-  candles=[];await Promise.all([loadCandles(),loadTicker()]);connectStreams();
+  candles=[];await Promise.all([loadCandles(),loadTicker()]);connectStreams();loadDepth();
 }
 document.querySelectorAll('.tabs button[data-interval]').forEach(button=>button.addEventListener('click',()=>{
   interval=button.dataset.interval;document.querySelectorAll('.tabs button').forEach(item=>item.classList.toggle('selected',item===button));selectMarket(symbol);
@@ -177,4 +210,4 @@ document.querySelectorAll('.tabs button[data-interval]').forEach(button=>button.
 $('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
 window.addEventListener('resize',renderChart);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!socket||socket.readyState>1))connectStreams();});
-renderPortfolio();loadCandles();loadTicker();connectStreams();
+renderPortfolio();loadCandles();loadTicker();connectStreams();startDepthPolling();
