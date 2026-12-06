@@ -50,15 +50,15 @@
           <div class="side-toggle"><button class="long active" data-side="long">Long / Buy</button><button class="short" data-side="short">Short / Sell</button></div>
           <label class="field-label">ORDER TYPE <span>ⓘ</span></label>
           <div class="select-like">Market <span>⌄</span></div>
-          <div class="field-row"><label class="field-label">SIZE</label><span class="field-hint">Available: —</span></div>
+          <div class="field-row"><label class="field-label">SIZE (USD)</label><span class="field-hint">Demo calculator</span></div>
           <div class="input-box"><input id="sizeInput" type="number" min="0" placeholder="0.00" /><span>USD</span></div>
-          <div class="quick-sizes"><button data-size="25">25%</button><button data-size="50">50%</button><button data-size="75">75%</button><button data-size="100">MAX</button></div>
+          <div class="quick-sizes"><button data-size="25">$25</button><button data-size="50">$50</button><button data-size="75">$75</button><button data-size="100">$100</button></div>
           <div class="field-row"><label class="field-label">LEVERAGE</label><b class="lev-value" id="levValue">10×</b></div>
           <input class="range" id="leverage" type="range" min="1" max="50" value="10" />
           <div class="range-labels"><span>1×</span><span>25×</span><span>50×</span></div>
-          <div class="summary"><div><span>Estimated price</span><b id="orderPrice">—</b></div><div><span>Est. liquidation</span><b>—</b></div><div><span>Trading fee</span><b>0.05%</b></div></div>
+          <div class="summary"><div><span>Estimated entry</span><b id="orderPrice">—</b></div><div><span>Required margin</span><b id="requiredMargin">—</b></div><div><span>Illustrative liq. price</span><b id="liquidationPrice">—</b></div><div><span>Estimated fee (0.05%)</span><b id="estimatedFee">—</b></div></div>
           <button class="submit-order" id="submitOrder">Connect wallet to trade <span>→</span></button>
-          <p class="disclaimer">Trading involves risk. Review your position before placing an order.</p>
+          <p class="disclaimer">Demo estimates only — no wallet, exchange margin rules, or order execution is connected.</p>
         </aside>
       </section>
 
