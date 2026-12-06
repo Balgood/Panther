@@ -272,3 +272,13 @@ h1,h2,h3,.brand,.wallet-btn,.submit-order,.side-toggle button,.lower-heading h2,
 .intro h1{font-weight:600;letter-spacing:-.045em}
 .brand{font-weight:600;letter-spacing:.09em}
 .subhead,.portfolio-heading p,.disclaimer,.portfolio-note{font-family:"Nunito",sans-serif}
+
+/* Live order-book depth visualization */
+#askBook .book-row,#bidBook .book-row{isolation:isolate}
+#askBook .book-row::before,#bidBook .book-row::before{
+  content:"";position:absolute;z-index:-1;top:2px;bottom:2px;right:0;width:var(--depth,0%);
+  border-radius:3px;pointer-events:none;transition:width .25s ease;
+}
+#askBook .book-row::before{background:linear-gradient(90deg,transparent,rgba(255,119,126,.15))}
+#bidBook .book-row::before{background:linear-gradient(90deg,transparent,rgba(194,255,114,.15))}
+#askBook .book-row,#bidBook .book-row{border-radius:3px}
