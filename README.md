@@ -1,6 +1,15 @@
 # Panther
 
-A responsive perpetual-markets terminal concept with a dark interface and lime accent palette.
+A responsive crypto-market terminal concept with a dark interface and lime accent palette.
+
+## Live market data
+
+- Live BTC, ETH, SOL, and BNB USDT prices and 24-hour percentage changes.
+- Interactive candlestick chart with 1m, 5m, 15m, 1h, 4h, and 1d intervals.
+- Market data is read from Binance's public Spot REST and WebSocket market-data endpoints. No API key is required for these public endpoints.
+- If the feed is unavailable in a visitor's region or network, the chart displays a connection/error state.
+
+This is **spot market data**, not perpetual futures prices or a derivatives order book.
 
 ## Deploy to Cloudflare Pages
 
@@ -30,11 +39,12 @@ Then visit http://localhost:8000.
 ## Current scope
 
 - Responsive trading dashboard layout
-- Illustrative BTC price chart and market overview
-- Long/short order panel with adjustable leverage and size shortcuts
-- Market-depth / order-book presentation
+- Live public spot prices and streaming candlestick charts
+- Market selector for BTC, ETH, SOL, and BNB
+- Long/short order panel with adjustable leverage and size shortcuts (visual demo only)
+- Sample order-book presentation (not live depth)
 - Wallet and order actions clearly marked as demo placeholders
 
 ## Important
 
-This repository is a front-end prototype. Prices, chart, and order book are illustrative static demo data. It does not connect to a wallet, execute trades, or provide live market data. Add audited wallet, market-data, and execution integrations before any production use.
+This repository is a front-end prototype, not a trading venue. Public spot market data is supplied by Binance and can be delayed, unavailable, or region-restricted. The app does not connect a wallet, execute trades, calculate real liquidation prices, or display live derivatives order-book depth. Never use the demo order panel for real trading decisions.
