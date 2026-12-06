@@ -17,7 +17,7 @@
     <header class="topbar">
       <a class="brand" href="#"><img class="brand-logo" src="https://iili.io/ox5dEsR.png" alt="Panther logo" /><span>PANTHER</span><small>PERPS</small></a>
       <nav class="main-nav"><a class="active" href="#trade">Trade</a><a href="#markets">Markets</a><a href="#portfolio">Portfolio</a></nav>
-      <div class="top-actions"><span class="network"><i></i> DEMO MODE</span><button class="wallet-btn" id="walletBtn">Connect wallet <span>↗</span></button></div>
+      <div class="top-actions"><span class="network"><i></i> DEMO MODE</span><div id="wallet-root"></div></div>
     </header>
 
     <main id="trade">
@@ -110,24 +110,7 @@
     </main>
   </div>
 
-  <div class="wallet-overlay" id="walletOverlay" hidden>
-    <section class="wallet-modal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
-      <button class="wallet-modal-close" id="walletModalClose" type="button" aria-label="Close wallet dialog">×</button>
-      <div class="eyebrow">PANTHER WEB3</div>
-      <h2 id="walletModalTitle">Connect a wallet</h2>
-      <p class="wallet-modal-copy">Connect securely through your wallet provider. Panther never asks for your recovery phrase or private key.</p>
-      <button class="wallet-option" id="connectMetaMask" type="button"><span class="wallet-option-icon">🦊</span><span><b>MetaMask</b><small>Browser extension or mobile wallet</small></span><span>↗</span></button>
-      <button class="wallet-option" id="connectWalletConnect" type="button"><span class="wallet-option-icon">◈</span><span><b>WalletConnect</b><small>Scan QR with a supported wallet</small></span><span>↗</span></button>
-      <label class="wallet-project-field"><span>WALLETCONNECT PROJECT ID</span><input id="walletProjectId" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your Reown Project ID"></label>
-      <div class="wallet-modal-status" id="walletModalStatus" role="status">Choose a connection method to continue.</div>
-      <div class="wallet-account" id="walletAccount" hidden>
-        <div class="wallet-account-top"><span class="wallet-connected-dot"></span><b id="walletAccountAddress">—</b><button id="walletDisconnect" type="button">Disconnect</button></div>
-        <div class="wallet-account-details"><span>NETWORK <b id="walletNetwork">—</b></span><span>NATIVE BALANCE <b id="walletBalanceValue">—</b></span></div>
-      </div>
-      <p class="wallet-modal-note">Read-only account display. No transaction signing, token approvals, or fund transfers are enabled. Wallet connection is separate from the simulated trading portfolio.</p>
-    </section>
-  </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
