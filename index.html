@@ -81,6 +81,7 @@
       <section class="panel lower-panel" id="orderbook">
         <div class="lower-heading"><div><div class="eyebrow">LIVE ORDER BOOK</div><h2>Market depth</h2></div><span class="subtle-pill" id="bookStatus">LOADING DEPTH…</span></div>
         <div class="book-summary"><span>PAIR <b id="bookPair">BTC/USDT</b></span><span>SPREAD <b id="bookSpread">—</b></span><span>UPDATED <b id="bookUpdated">—</b></span></div>
+        <div class="depth-pressure" aria-label="Order book depth balance"><div class="depth-pressure-head"><span>DEPTH BALANCE <small>TOP 8 LEVELS · NOTIONAL</small></span><b id="depthBalanceText">—</b></div><div class="depth-pressure-track"><span id="depthBidBar"></span><span id="depthAskBar"></span></div><div class="depth-pressure-legend"><span><i class="bid-key"></i>BID <b id="depthBidValue">—</b></span><span><i class="ask-key"></i>ASK <b id="depthAskValue">—</b></span></div></div>
         <div class="book-columns"><div><div class="book-head"><span>ASK PRICE (USDT)</span><span>SIZE (<span class="bookAsset">BTC</span>)</span><span>TOTAL</span></div><div id="askBook"><div class="empty-state">Loading asks…</div></div></div><div><div class="book-head"><span>BID PRICE (USDT)</span><span>SIZE (<span class="bookAsset">BTC</span>)</span><span>TOTAL</span></div><div id="bidBook"><div class="empty-state">Loading bids…</div></div></div></div>
         <p class="portfolio-note">Public Binance Spot depth snapshot, refreshed every 3 seconds. This is market data only; Panther does not route or execute orders.</p>
       </section>
