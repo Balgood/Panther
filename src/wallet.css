@@ -1,0 +1,16 @@
+#wallet-root{position:relative;z-index:20}
+.privy-wallet-btn{display:inline-flex;align-items:center;gap:9px;min-width:142px;justify-content:center}
+.privy-wallet-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.privy-wallet-btn.connected{min-width:132px}
+.privy-wallet-btn.connected i,.privy-wallet-status i{width:7px;height:7px;display:inline-block;border-radius:50%;background:#c2ff72;box-shadow:0 0 10px #c2ff7280}
+.privy-wallet-wrap{position:relative}
+.privy-wallet-popover{display:none;position:absolute;right:0;top:calc(100% + 12px);width:260px;padding:16px;background:linear-gradient(145deg,#172019,#0d120f);border:1px solid rgba(194,255,114,.24);border-radius:10px;box-shadow:0 18px 48px #0009;z-index:30}
+.privy-wallet-popover.open{display:grid;gap:12px}
+.privy-wallet-status{display:flex;align-items:center;gap:8px;font:9px "DM Mono",monospace;letter-spacing:.1em;color:#aab8aa}
+.privy-wallet-popover>strong{font:12px "DM Mono",monospace;color:#eff5ed}
+.privy-wallet-meta{display:flex;justify-content:space-between;gap:12px;padding-top:9px;border-top:1px solid rgba(185,215,173,.12);font-size:11px}
+.privy-wallet-meta span{color:#829084;font:9px "DM Mono",monospace}
+.privy-wallet-meta b{font:10px "DM Mono",monospace;color:#eff5ed;text-align:right}
+.privy-disconnect{border:1px solid rgba(255,119,126,.25);background:rgba(255,119,126,.07);color:#ff9a9f;border-radius:6px;padding:9px;font:600 11px "Nunito",sans-serif;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.privy-disconnect:hover{background:rgba(255,119,126,.14);border-color:rgba(255,119,126,.5)}
+@media(max-width:760px){.privy-wallet-popover{right:0;width:min(260px,calc(100vw - 28px))}.privy-wallet-btn{min-width:0;padding:11px 12px}}
