@@ -453,3 +453,49 @@ footer .brand-logo{
 .alert-clear-triggered:hover:not(:disabled){background:rgba(239,119,119,.13);border-color:rgba(239,119,119,.4)}
 .alert-clear-triggered:disabled{opacity:.38;cursor:not-allowed}
 @media(max-width:460px){.alert-heading-actions{gap:5px}.alert-clear-triggered{padding:0 6px;font-size:8px}}
+
+
+/* ── Unified interactive button states ── */
+:where(button,.wallet-btn,.submit-order,.alert-add,.reset-demo,.watch-star,.watch-open,.close-position,.alert-remove,.alert-clear-triggered,.tabs button,.quick-sizes button,.side-toggle button,.market-choice){
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,filter .18s ease,opacity .18s ease;
+}
+:where(button,.wallet-btn,.submit-order,.alert-add,.reset-demo,.watch-star,.watch-open,.close-position,.alert-remove,.alert-clear-triggered,.tabs button,.quick-sizes button,.side-toggle button,.market-choice):focus-visible{
+  outline:2px solid var(--lime);
+  outline-offset:3px;
+}
+@media (hover:hover) and (pointer:fine){
+  .wallet-btn:hover,.submit-order:hover,.alert-add:hover{
+    filter:brightness(1.08);
+    transform:translateY(-2px);
+    box-shadow:0 7px 22px rgba(184,243,107,.14);
+  }
+  .reset-demo:hover,.watch-open:hover{
+    transform:translateY(-1px);
+    border-color:rgba(184,243,107,.4);
+    color:var(--lime);
+    box-shadow:0 5px 16px rgba(0,0,0,.2);
+  }
+  .watch-star:hover,.alert-remove:hover,.alert-clear-triggered:hover:not(:disabled){
+    transform:scale(1.07);
+  }
+  .tabs button:hover,.quick-sizes button:hover,.side-toggle button:hover,.market-choice:hover{
+    transform:translateY(-1px);
+  }
+  .close-position:hover{
+    background:rgba(239,119,119,.16);
+    border-color:rgba(239,119,119,.48);
+    transform:translateY(-1px);
+  }
+}
+:where(button,.wallet-btn,.submit-order,.alert-add,.reset-demo,.watch-star,.watch-open,.close-position,.alert-remove,.alert-clear-triggered,.tabs button,.quick-sizes button,.side-toggle button,.market-choice):active{
+  transform:translateY(1px) scale(.98);
+}
+:where(button:disabled,.alert-clear-triggered:disabled){
+  cursor:not-allowed;
+}
+@media (prefers-reduced-motion:reduce){
+  :where(button,.wallet-btn,.submit-order,.alert-add,.reset-demo,.watch-star,.watch-open,.close-position,.alert-remove,.alert-clear-triggered,.tabs button,.quick-sizes button,.side-toggle button,.market-choice){
+    transition:none!important;
+  }
+}
