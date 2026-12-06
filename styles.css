@@ -421,3 +421,29 @@ footer .brand-logo{
   .market-choice b{font-size:10px}
   .market-choice small{font-size:8px}
 }
+
+
+/* ── Personal price alerts ── */
+.price-alert-panel{margin:0 0 22px;padding:22px;background:linear-gradient(145deg,rgba(17,24,19,.96),rgba(9,14,11,.98))}
+.price-alert-panel .watchlist-heading{margin-bottom:17px}
+.alert-builder{display:grid;grid-template-columns:1fr 1.25fr 1.25fr auto;align-items:end;gap:10px}
+.alert-field{display:grid;gap:7px;min-width:0}
+.alert-field>span{font:9px "DM Mono";letter-spacing:.1em;color:#899889}
+.alert-field select,.alert-field input{width:100%;height:42px;min-width:0;padding:0 11px;border:1px solid #2a352b;border-radius:6px;outline:none;background:#0b100c;color:#e7efe3;font:11px "Nunito",sans-serif}
+.alert-field select:focus,.alert-field input:focus{border-color:rgba(184,243,107,.55);box-shadow:0 0 0 3px rgba(184,243,107,.07)}
+.alert-field input::placeholder{color:#687468}
+.alert-add{height:42px;padding:0 15px;border:0;border-radius:6px;background:var(--lime);color:#11170d;font:700 11px "Nunito";cursor:pointer;white-space:nowrap}
+.alert-add:hover{filter:brightness(1.08)}
+.alert-add span{margin-left:8px;font-size:15px}
+.alert-list{display:grid;gap:7px;margin-top:15px}
+.alert-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid rgba(174,205,164,.11);border-radius:7px;background:rgba(5,10,7,.42)}
+.alert-row-main{display:flex;align-items:center;gap:12px;min-width:0}
+.alert-market{font:600 11px "DM Mono";color:#e8f0e5;white-space:nowrap}
+.alert-condition{font-size:11px;color:#98a696}
+.alert-condition b{font:500 11px "DM Mono";color:var(--lime)}
+.alert-state{font:9px "DM Mono";color:#91a18e;white-space:nowrap}
+.alert-state.triggered{color:#f2c76b}
+.alert-remove{width:27px;height:27px;border:1px solid rgba(239,119,119,.2);border-radius:5px;background:rgba(239,119,119,.06);color:#e98a82;cursor:pointer;font-size:15px}
+.alert-empty{padding:15px;border:1px dashed rgba(174,205,164,.14);border-radius:7px;text-align:center;color:#7e8b7e;font-size:11px}
+@media(max-width:760px){.alert-builder{grid-template-columns:1fr 1fr}.alert-target{grid-column:1/2}.alert-add{grid-column:2/3}}
+@media(max-width:460px){.price-alert-panel{padding:16px 12px}.alert-builder{grid-template-columns:1fr 1fr;gap:9px}.alert-field select,.alert-field input{font-size:10px}.alert-add{padding:0 9px}.alert-row{align-items:flex-start}.alert-row-main{align-items:flex-start;flex-direction:column;gap:4px}}
