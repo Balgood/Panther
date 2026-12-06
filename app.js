@@ -189,6 +189,16 @@ async function loadDepth(){
     renderDepthSide('askBook',asks.slice(0,8),'sell');
     renderDepthSide('bidBook',bids.slice(0,8),'buy');
     const bestAsk=Number(asks[0][0]),bestBid=Number(bids[0][0]);
+    const bidNotional=bids.slice(0,8).reduce((sum,level)=>sum+Number(level[0])*Number(level[1]),0);
+    const askNotional=asks.slice(0,8).reduce((sum,level)=>sum+Number(level[0])*Number(level[1]),0);
+    const depthTotal=bidNotional+askNotional;
+    const bidShare=depthTotal>0?bidNotional/depthTotal*100:50;
+    const askShare=100-bidShare;
+    $('depthBalanceText').textContent=bidShare>=50?'BID SIDE +'+number(bidShare-50,1)+'%':'ASK SIDE +'+number(askShare-50,1)+'%';
+    $('depthBidValue').textContent=number(bidShare,1)+'%';
+    $('depthAskValue').textContent=number(askShare,1)+'%';
+    $('depthBidBar').style.width=bidShare+'%';
+    $('depthAskBar').style.width=askShare+'%';
     $('bookPair').textContent=base()+'/USDT';
     $('bookSpread').textContent=price(bestAsk-bestBid)+' ('+number((bestAsk-bestBid)/bestBid*100,3)+'%)';
     $('bookUpdated').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});
