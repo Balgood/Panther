@@ -326,3 +326,26 @@ footer .brand-logo{
   text-shadow:0 1px 14px rgba(194,255,114,.12);
 }
 .topbar .brand small,footer .brand small{color:#a6b59f}
+
+
+/* ── Live order-book depth balance ── */
+.depth-pressure{
+  margin:2px 0 18px;padding:13px 14px 12px;
+  border:1px solid rgba(174,205,164,.11);border-radius:8px;
+  background:linear-gradient(110deg,rgba(5,10,7,.55),rgba(15,22,17,.55));
+}
+.depth-pressure-head,.depth-pressure-legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.depth-pressure-head>span{font:9px "DM Mono";letter-spacing:.1em;color:#aab8aa}
+.depth-pressure-head small{margin-left:7px;color:#728072;font-size:8px;letter-spacing:.04em}
+.depth-pressure-head>b{font:10px "DM Mono";font-weight:500;color:var(--lime);text-align:right}
+.depth-pressure-track{display:flex;width:100%;height:7px;overflow:hidden;margin:11px 0 9px;border-radius:99px;background:#202820;gap:2px}
+.depth-pressure-track span{display:block;height:100%;transition:width .35s ease}
+#depthBidBar{background:linear-gradient(90deg,#7cbf4b,#c2ff72);border-radius:99px 2px 2px 99px}
+#depthAskBar{background:linear-gradient(90deg,#ff9a91,#ef7777);border-radius:2px 99px 99px 2px}
+.depth-pressure-legend{font:9px "DM Mono";color:var(--muted)}
+.depth-pressure-legend span{display:flex;align-items:center;gap:6px}
+.depth-pressure-legend b{font-weight:500;color:#dce7d8}
+.depth-pressure-legend i{display:inline-block;width:6px;height:6px;border-radius:50%}
+.depth-pressure-legend .bid-key{background:#b8ef70}
+.depth-pressure-legend .ask-key{background:#ef7777}
+@media(max-width:600px){.depth-pressure{padding:11px 10px}.depth-pressure-head small{display:block;margin:4px 0 0}}
