@@ -126,7 +126,92 @@ $('watchlistGrid').addEventListener('click',event=>{
 });
 
 
-$('walletBtn').addEventListener('click',()=>notify('Wallet integration is not configured yet.'));
+
+// ── Web3 wallet connection (read-only) ──
+const walletOverlay=$('walletOverlay');
+const walletState={provider:null,kind:null,address:null,chainId:null,wc:null};
+const walletProjectKey='panther-walletconnect-project-id';
+const chainNames={1:'Ethereum',10:'Optimism',137:'Polygon',42161:'Arbitrum One',8453:'Base',56:'BNB Smart Chain',43114:'Avalanche'};
+const nativeSymbols={1:'ETH',10:'ETH',137:'POL',42161:'ETH',8453:'ETH',56:'BNB',43114:'AVAX'};
+const shortAddress=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
+function walletStatus(message,isError=false){$('walletModalStatus').textContent=message;$('walletModalStatus').classList.toggle('error',isError);}
+function walletChainNumber(id){try{return Number(BigInt(id));}catch{return 0;}}
+async function refreshWalletDetails(){
+  if(!walletState.provider||!walletState.address)return;
+  try{
+    const chainHex=await walletState.provider.request({method:'eth_chainId'});
+    walletState.chainId=chainHex;
+    const chain=walletChainNumber(chainHex),name=chainNames[chain]||('Chain '+chain);
+    $('walletNetwork').textContent=name;
+    const raw=await walletState.provider.request({method:'eth_getBalance',params:[walletState.address,'latest']});
+    const balance=Number(BigInt(raw))/1e18;
+    $('walletBalanceValue').textContent=balance.toLocaleString('en-US',{maximumFractionDigits:6})+' '+(nativeSymbols[chain]||'NATIVE');
+  }catch(error){$('walletBalanceValue').textContent='Unavailable';console.warn('Wallet balance lookup failed',error);}
+}
+function showWalletAccount(address,provider,kind){
+  if(!address){clearWalletAccount();return;}
+  walletState.address=address;walletState.provider=provider;walletState.kind=kind;
+  $('walletAccountAddress').textContent=shortAddress(address);
+  $('walletAccount').hidden=false;
+  $('walletBtn').innerHTML=shortAddress(address)+' <span>↗</span>';
+  walletStatus('Wallet connected. Account and native balance are read from the selected network.');
+  refreshWalletDetails();
+}
+function clearWalletAccount(){
+  walletState.address=null;walletState.provider=null;walletState.kind=null;walletState.chainId=null;
+  $('walletAccount').hidden=true;$('walletBalanceValue').textContent='—';$('walletNetwork').textContent='—';
+  $('walletBtn').innerHTML='Connect wallet <span>↗</span>';
+}
+function bindWalletEvents(provider,kind){
+  provider.on?.('accountsChanged',accounts=>{if(accounts&&accounts.length)showWalletAccount(accounts[0],provider,kind);else{clearWalletAccount();walletStatus('Wallet disconnected from this site.');}});
+  provider.on?.('chainChanged',()=>refreshWalletDetails());
+  provider.on?.('disconnect',()=>{clearWalletAccount();walletStatus('Wallet connection closed.');});
+}
+async function connectMetaMask(){
+  try{
+    let provider=window.ethereum;
+    if(!provider){walletStatus('MetaMask was not detected. Open Panther in the MetaMask browser or install the extension.',true);return;}
+    if(provider.providers?.length)provider=provider.providers.find(p=>p.isMetaMask)||provider.providers[0];
+    if(!provider.isMetaMask){walletStatus('An injected wallet was found, but it is not identified as MetaMask.',true);return;}
+    walletStatus('Waiting for MetaMask approval…');
+    const accounts=await provider.request({method:'eth_requestAccounts'});
+    if(!accounts?.length)throw new Error('No account was authorized.');
+    bindWalletEvents(provider,'metamask');showWalletAccount(accounts[0],provider,'metamask');
+  }catch(error){walletStatus(error.code===4001?'Connection request was rejected.':(error.message||'Could not connect to MetaMask.'),true);}
+}
+async function connectWalletConnect(){
+  const projectId=$('walletProjectId').value.trim();
+  if(!projectId){walletStatus('Add a Reown / WalletConnect Project ID first. Create one at cloud.reown.com.',true);$('walletProjectId').focus();return;}
+  localStorage.setItem(walletProjectKey,projectId);
+  try{
+    walletStatus('Loading WalletConnect…');
+    const {default: EthereumProvider}=await import('https://esm.sh/@walletconnect/ethereum-provider');
+    const provider=await EthereumProvider.init({
+      projectId,chains:[1,10,137,42161,8453,56,43114],showQrModal:true,
+      methods:['eth_sendTransaction','personal_sign','eth_signTypedData','eth_signTypedData_v4'],
+      events:['chainChanged','accountsChanged'],
+      metadata:{name:'Panther',description:'Panther Web3 market terminal',url:location.origin,icons:['https://iili.io/ox5dEsR.png']}
+    });
+    walletState.wc=provider;
+    if(!provider.session)await provider.connect();
+    const accounts=await provider.request({method:'eth_accounts'});
+    if(!accounts?.length)throw new Error('No account was returned by WalletConnect.');
+    bindWalletEvents(provider,'walletconnect');showWalletAccount(accounts[0],provider,'walletconnect');
+  }catch(error){walletStatus(error.message||'WalletConnect could not start. Check the Project ID and try again.',true);console.error('WalletConnect error',error);}
+}
+$('walletBtn').addEventListener('click',()=>{walletOverlay.hidden=false;});
+$('walletModalClose').addEventListener('click',()=>{walletOverlay.hidden=true;});
+walletOverlay.addEventListener('click',event=>{if(event.target===walletOverlay)walletOverlay.hidden=true;});
+$('connectMetaMask').addEventListener('click',connectMetaMask);
+$('connectWalletConnect').addEventListener('click',connectWalletConnect);
+$('walletProjectId').value=localStorage.getItem(walletProjectKey)||'';
+$('walletDisconnect').addEventListener('click',async()=>{
+  try{if(walletState.kind==='walletconnect'&&walletState.wc)await walletState.wc.disconnect();}
+  catch(error){console.warn('WalletConnect disconnect error',error);}
+  clearWalletAccount();walletStatus('Disconnected from Panther.');
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!walletOverlay.hidden)walletOverlay.hidden=true;});
+
 $('submitOrder').addEventListener('click',openDemoPosition);
 document.querySelectorAll('.side-toggle button').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('.side-toggle button').forEach(item=>item.classList.remove('active'));
