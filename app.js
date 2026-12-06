@@ -6,7 +6,7 @@ function notify(message){toast.textContent=message;toast.classList.add('show');c
 
 const API='https://data-api.binance.vision/api/v3';
 const WS='wss://data-stream.binance.vision:443/stream?streams=';
-let symbol='BTCUSDT', interval='15m', candles=[], socket=null, reconnectTimer=null, lastPrice=0, dayStats={};
+let symbol='BTCUSDT', interval='15m', candles=[], socket=null, reconnectTimer=null, lastSocketMessageAt=0, lastPrice=0, dayStats={};
 const leverage=$('leverage'), sizeInput=$('sizeInput');
 let demoBalance=10000, demoPositions=[], demoActivity=[], nextPositionId=1;
 const DEMO_STORAGE_KEY='panther-demo-account-v1';
@@ -256,8 +256,9 @@ function connectStreams(){
   const streams=[symbol.toLowerCase()+'@kline_'+interval,...['btcusdt','ethusdt','solusdt','bnbusdt'].map(s=>s+'@ticker')];
   try{socket=new WebSocket(WS+streams.join('/'));}
   catch(e){setFeed('WS ERROR');reconnectTimer=setTimeout(connectStreams,5000);return;}
-  socket.onopen=()=>setFeed('LIVE',true);
+  socket.onopen=()=>{lastSocketMessageAt=Date.now();setFeed('LIVE',true);};
   socket.onmessage=event=>{
+    lastSocketMessageAt=Date.now();
     try{const msg=JSON.parse(event.data),d=msg.data;if(!d)return;
       if(d.e==='kline'&&d.s===symbol)updateCandle(d.k);
       else if(d.e==='24hrTicker'){updateTicker(d);if(d.s===symbol)update24h(d);}
@@ -327,4 +328,12 @@ document.querySelectorAll('.market-choice').forEach(button=>button.addEventListe
 $('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
 window.addEventListener('resize',renderChart);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!socket||socket.readyState>1))connectStreams();});
+setInterval(()=>{
+  if(document.hidden||!socket||socket.readyState!==WebSocket.OPEN||!lastSocketMessageAt)return;
+  if(Date.now()-lastSocketMessageAt>20000){
+    setFeed('STALE DATA');
+    console.warn('Market stream inactive for over 20 seconds; reconnecting.');
+    socket.close();
+  }
+},5000);
 renderPortfolio();renderWatchlist();loadCandles();loadTicker();setInterval(loadTicker,15000);connectStreams();startDepthPolling();
