@@ -47,6 +47,7 @@ function renderMarketResults(){
   const root=$('marketResults');if(!root)return;
   const query=($('marketSearch')?.value||'').trim().toUpperCase();
   const matches=spotMarkets.filter(m=>!query||m.symbol.includes(query)||m.baseAsset.includes(query)||marketName(m.symbol).toUpperCase().includes(query));
+  matches.sort((a,b)=>Number(watchlistPrices[b.symbol]?.volume||0)-Number(watchlistPrices[a.symbol]?.volume||0));
   const shown=matches.slice(0,80);
   root.innerHTML=shown.map(m=>{
     const t=watchlistPrices[m.symbol]||{},active=m.symbol===symbol,fav=watchlistSymbols.includes(m.symbol);
@@ -84,7 +85,14 @@ function renderWatchlist(){
 }
 function updateWatchlistTicker(t){
   watchlistPrices[t.symbol]={price:Number(t.lastPrice),change:Number(t.priceChangePercent||0),volume:Number(t.quoteVolume||0)};
-  if(watchlistSymbols.includes(t.symbol))renderWatchlist();
+  if(watchlistSymbols.includes(t.symbol)){
+    const card=document.querySelector('[data-watch-pair="'+t.symbol+'"]');
+    if(card){
+      const priceNode=card.querySelector('.watch-price'),changeNode=card.querySelector('.watch-change'),change=Number(t.priceChangePercent||0);
+      if(priceNode)priceNode.textContent=price(t.lastPrice);
+      if(changeNode){changeNode.textContent=(change>=0?'+':'')+number(change,2)+'% · 24H';changeNode.className='watch-change '+(change>=0?'up':'down');}
+    }
+  }
   const priceNode=document.querySelector('[data-market-price="'+t.symbol+'"]');
   if(priceNode)priceNode.textContent=price(t.lastPrice);
   const changeNode=document.querySelector('[data-market-change="'+t.symbol+'"]');
@@ -283,6 +291,7 @@ async function loadTicker(){
     if(!response.ok)throw new Error('All-market ticker HTTP '+response.status);
     const results=await response.json();
     results.forEach(updateTicker);
+    renderMarketResults();
     if(!socket||socket.readyState!==WebSocket.OPEN)setFeed('REST BACKUP',true);
   }catch(e){
     if(!socket||socket.readyState!==WebSocket.OPEN)setFeed('REST ERROR');
