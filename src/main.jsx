@@ -71,16 +71,22 @@ function WalletControl() {
     finally { setBusy(false); }
   };
 
-  if (!ready || !walletsReady) {
-    return <button className="wallet-btn privy-wallet-btn" disabled>Loading wallet…</button>;
+  if (!ready) {
+    return <button className="wallet-btn privy-wallet-btn" disabled>Loading Privy…</button>;
   }
 
+  // Wallet discovery is only needed after authentication. Do not block the
+  // initial Connect Wallet action while Privy is checking available wallets.
   if (!authenticated) {
     return (
       <button className="wallet-btn privy-wallet-btn" onClick={handleLogin} disabled={busy}>
         {busy ? "Opening…" : "Connect wallet"} <span>↗</span>
       </button>
     );
+  }
+
+  if (!walletsReady) {
+    return <button className="wallet-btn privy-wallet-btn" disabled>Loading wallet session…</button>;
   }
 
   if (!wallet) {
