@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
+import { PrivyProvider, usePrivy, useWallets, useCreateWallet } from "@privy-io/react-auth";
 import "./wallet.css";
 
 const PRIVY_APP_ID = "cmxchxdkp02k60hjtzghr39q4";
@@ -21,11 +21,35 @@ const nativeSymbols = {
 const shortAddress = (address) => address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "";
 
 function WalletControl() {
-  const { ready, authenticated, login, logout } = usePrivy();
+  const { ready, authenticated, login, logout, user } = usePrivy();
   const { ready: walletsReady, wallets } = useWallets();
+  const { createWallet } = useCreateWallet();
   const [details, setDetails] = useState({ network: "—", balance: "—" });
   const [busy, setBusy] = useState(false);
+  const [walletError, setWalletError] = useState("");
+  const creationStarted = useRef(false);
   const wallet = wallets.find((item) => item.chainType === "ethereum");
+
+  useEffect(() => {
+    if (!ready || !authenticated || !walletsReady || wallet || creationStarted.current) return;
+
+    // Do not create another embedded wallet if this Privy user already has
+    // an externally linked wallet; wait for connected wallets to hydrate.
+    const hasLinkedWallet = user?.linkedAccounts?.some(
+      (account) => account.type === "wallet" && account.chainType === "ethereum"
+    );
+    if (hasLinkedWallet) return;
+
+    creationStarted.current = true;
+    setBusy(true);
+    setWalletError("");
+    createWallet()
+      .catch((error) => {
+        console.error("Privy embedded wallet creation failed", error);
+        setWalletError(error?.message || "Wallet creation failed. Check Privy dashboard settings.");
+      })
+      .finally(() => setBusy(false));
+  }, [ready, authenticated, walletsReady, wallet, user, createWallet]);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,9 +115,18 @@ function WalletControl() {
 
   if (!wallet) {
     return (
-      <button className="wallet-btn privy-wallet-btn" onClick={handleLogin} disabled={busy}>
-        Preparing wallet…
-      </button>
+      <div className="privy-wallet-wrap">
+        <button className="wallet-btn privy-wallet-btn" disabled>
+          {busy ? "Creating wallet…" : "Wallet not available"}
+        </button>
+        {walletError && (
+          <div className="privy-wallet-popover open" role="alert">
+            <strong>Wallet setup needs attention</strong>
+            <p>{walletError}</p>
+            <button className="privy-disconnect" onClick={handleLogout}>Sign out</button>
+          </div>
+        )}
+      </div>
     );
   }
 
