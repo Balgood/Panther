@@ -21,7 +21,7 @@ const nativeSymbols = {
 const shortAddress = (address) => address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "";
 
 function WalletControl() {
-  const { ready, authenticated, login, logout, user } = usePrivy();
+  const { ready, authenticated, login, logout, user, exportWallet } = usePrivy();
   const { ready: walletsReady, wallets } = useWallets();
   const [details, setDetails] = useState({ network: "—", balance: "—" });
   const [busy, setBusy] = useState(false);
@@ -36,6 +36,7 @@ function WalletControl() {
     wallets.find((item) => item.chainType === "ethereum" && item.walletClientType === "privy") ||
     wallets.find((item) => item.chainType === "ethereum");
   const walletAddress = wallet?.address || linkedEthereumAccount?.address;
+  const isEmbeddedWallet = wallet?.walletClientType === "privy" || linkedEthereumAccount?.walletClientType === "privy";
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +73,18 @@ function WalletControl() {
     try { await login(); }
     catch (error) { console.error("Privy login failed", error); }
     finally { setBusy(false); }
+  };
+
+  const handleExportWallet = async () => {
+    if (!isEmbeddedWallet || busy) return;
+    setBusy(true);
+    try {
+      await exportWallet();
+    } catch (error) {
+      console.error("Privy wallet export was not completed", error);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -122,6 +135,15 @@ function WalletControl() {
         <strong>{shortAddress(walletAddress)}</strong>
         <div className="privy-wallet-meta"><span>NETWORK</span><b>{wallet ? details.network : "Wallet linked"}</b></div>
         <div className="privy-wallet-meta"><span>NATIVE BALANCE</span><b>{wallet ? details.balance : "Session not connected"}</b></div>
+        {isEmbeddedWallet && (
+          <div className="privy-export-section">
+            <p>Export your embedded wallet key to use it in another wallet app. Privy will handle the secure export flow.</p>
+            <button className="privy-export" onClick={handleExportWallet} disabled={busy}>
+              {busy ? "Please wait…" : "Export wallet key"}
+            </button>
+            <small>Never share your private key. Anyone who has it can control your wallet and its assets.</small>
+          </div>
+        )}
         <button className="privy-disconnect" onClick={handleLogout} disabled={busy}>
           {busy ? "Disconnecting…" : "Disconnect wallet"}
         </button>
