@@ -400,3 +400,30 @@ setInterval(()=>{
   }
 },5000);
 renderPortfolio();renderWatchlist();loadMarketDirectory();loadCandles();loadTicker();setInterval(loadTicker,30000);connectStreams();startDepthPolling();
+
+
+/* Panther token contract copy action */
+const copyTokenCAButton = document.getElementById('copyTokenCA');
+if (copyTokenCAButton) {
+  copyTokenCAButton.addEventListener('click', async () => {
+    const address = document.getElementById('tokenContractAddress')?.textContent?.trim();
+    if (!address) return;
+    const original = 'COPY ADDRESS';
+    try {
+      await navigator.clipboard.writeText(address);
+      copyTokenCAButton.textContent = 'COPIED ✓';
+    } catch (error) {
+      const field = document.createElement('textarea');
+      field.value = address;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      copyTokenCAButton.textContent = copied ? 'COPIED ✓' : 'COPY FAILED';
+    }
+    window.setTimeout(() => { copyTokenCAButton.textContent = original; }, 1800);
+  });
+}
