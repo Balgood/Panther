@@ -36,11 +36,40 @@ const base=()=>symbol.replace('USDT','');
 const WATCHLIST_KEY='panther-watchlist-v1';
 const watchlistPrices={};
 let watchlistSymbols=['BTCUSDT','ETHUSDT','SOLUSDT'];
+let spotMarkets=[],marketBySymbol={};
+const popularNames={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',BNB:'BNB',XRP:'XRP',DOGE:'Dogecoin',ADA:'Cardano',AVAX:'Avalanche',LINK:'Chainlink',DOT:'Polkadot',LTC:'Litecoin',TRX:'TRON',SUI:'Sui',TON:'Toncoin',SHIB:'Shiba Inu',BCH:'Bitcoin Cash',NEAR:'NEAR Protocol',APT:'Aptos',ARB:'Arbitrum',OP:'Optimism',PEPE:'Pepe',UNI:'Uniswap',ETC:'Ethereum Classic',ATOM:'Cosmos',FIL:'Filecoin',AAVE:'Aave',ICP:'Internet Computer',INJ:'Injective',SEI:'Sei',WLD:'Worldcoin'};
 try{
   const saved=JSON.parse(localStorage.getItem(WATCHLIST_KEY)||'null');
-  if(Array.isArray(saved))watchlistSymbols=saved.filter(x=>['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(x));
+  if(Array.isArray(saved))watchlistSymbols=[...new Set(saved.filter(x=>typeof x==='string'&&/^[A-Z0-9]+USDT$/.test(x)))].slice(0,40);
 }catch(error){console.warn('Could not restore watchlist',error);}
-const watchlistNames={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB'};
+function marketName(pair){const baseAsset=pair.replace('USDT','');return popularNames[baseAsset]||marketBySymbol[pair]?.baseAsset||baseAsset;}
+function renderMarketResults(){
+  const root=$('marketResults');if(!root)return;
+  const query=($('marketSearch')?.value||'').trim().toUpperCase();
+  const matches=spotMarkets.filter(m=>!query||m.symbol.includes(query)||m.baseAsset.includes(query)||marketName(m.symbol).toUpperCase().includes(query));
+  const shown=matches.slice(0,80);
+  root.innerHTML=shown.map(m=>{
+    const t=watchlistPrices[m.symbol]||{},active=m.symbol===symbol,fav=watchlistSymbols.includes(m.symbol);
+    return '<div class="market-result '+(active?'selected':'')+'"><button type="button" class="market-result-open" data-market-open="'+m.symbol+'"><span class="market-result-coin"><b>'+m.baseAsset+'</b><small>'+marketName(m.symbol)+'</small></span><span class="market-result-price" data-market-price="'+m.symbol+'">'+(t.price?price(t.price):'—')+'</span><span class="market-result-change '+(Number(t.change)>=0?'up':'down')+'" data-market-change="'+m.symbol+'">'+(t.price?(Number(t.change)>=0?'+':'')+number(t.change,2)+'%':'—')+'</span></button><button type="button" class="market-result-star '+(fav?'active':'')+'" data-market-star="'+m.symbol+'" aria-label="'+(fav?'Remove':'Add')+' '+m.baseAsset+' '+(fav?'from':'to')+' favorites">'+(fav?'★':'☆')+'</button></div>';
+  }).join('')||'<div class="market-results-empty">No USDT spot markets match this search.</div>';
+  $('marketResultCount').textContent=matches.length.toLocaleString('en-US')+' MARKETS';
+}
+async function loadMarketDirectory(){
+  try{
+    const response=await fetch(API+'/exchangeInfo?permissions=SPOT',{cache:'no-store'});
+    if(!response.ok)throw new Error('Exchange info HTTP '+response.status);
+    const info=await response.json();
+    spotMarkets=(info.symbols||[]).filter(m=>m.status==='TRADING'&&m.quoteAsset==='USDT'&&m.isSpotTradingAllowed!==false).map(m=>({symbol:m.symbol,baseAsset:m.baseAsset})).sort((a,b)=>a.symbol.localeCompare(b.symbol));
+    marketBySymbol=Object.fromEntries(spotMarkets.map(m=>[m.symbol,m]));
+    watchlistSymbols=watchlistSymbols.filter(s=>marketBySymbol[s]).slice(0,40);
+    $('alertMarket').innerHTML=spotMarkets.map(m=>'<option value="'+m.symbol+'">'+m.baseAsset+' / USDT</option>').join('');
+    const select=$('pairSelect');select.innerHTML=spotMarkets.map(m=>'<option value="'+m.symbol+'">'+m.baseAsset+' / USDT</option>').join('');
+    if(!marketBySymbol[symbol])symbol='BTCUSDT';
+    select.value=symbol;
+    renderMarketResults();renderWatchlist();
+    $('marketResultCount').textContent=spotMarkets.length.toLocaleString('en-US')+' MARKETS';
+  }catch(error){console.warn('Could not load Binance Spot market directory',error);$('marketResultCount').textContent='MARKET LIST UNAVAILABLE';}
+}
 function renderWatchlist(){
   const grid=$('watchlistGrid');if(!grid)return;
   $('watchlistCount').textContent=watchlistSymbols.length+' FAVORITE'+(watchlistSymbols.length===1?'':'S');
@@ -50,20 +79,23 @@ function renderWatchlist(){
   }
   grid.innerHTML=watchlistSymbols.map(pair=>{
     const item=watchlistPrices[pair]||{},change=Number(item.change||0),hasPrice=Number(item.price)>0;
-    return '<article class="watch-card" data-watch-pair="'+pair+'"><div class="watch-card-top"><span class="watch-symbol">'+pair.replace('USDT','')+'<small>/ USDT</small></span><button class="watch-star active" data-watch-toggle="'+pair+'" aria-label="Remove '+pair.replace('USDT','')+' from favorites" title="Remove favorite">★</button></div><div class="watch-name">'+watchlistNames[pair]+'</div><strong class="watch-price">'+(hasPrice?price(item.price):'Waiting for feed…')+'</strong><div class="watch-change '+(change>=0?'up':'down')+'">'+(hasPrice?(change>=0?'+':'')+number(change,2)+'% · 24H':'Connecting to Binance…')+'</div><button class="watch-open" data-watch-open="'+pair+'">View market <span>↗</span></button></article>';
+    return '<article class="watch-card" data-watch-pair="'+pair+'"><div class="watch-card-top"><span class="watch-symbol">'+pair.replace('USDT','')+'<small>/ USDT</small></span><button class="watch-star active" data-watch-toggle="'+pair+'" aria-label="Remove '+pair.replace('USDT','')+' from favorites" title="Remove favorite">★</button></div><div class="watch-name">'+marketName(pair)+'</div><strong class="watch-price">'+(hasPrice?price(item.price):'Waiting for feed…')+'</strong><div class="watch-change '+(change>=0?'up':'down')+'">'+(hasPrice?(change>=0?'+':'')+number(change,2)+'% · 24H':'Connecting to Binance…')+'</div><button class="watch-open" data-watch-open="'+pair+'">View market <span>↗</span></button></article>';
   }).join('');
 }
 function updateWatchlistTicker(t){
-  if(!['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(t.symbol))return;
-  watchlistPrices[t.symbol]={price:Number(t.lastPrice),change:Number(t.priceChangePercent||0)};
-  renderWatchlist();
+  watchlistPrices[t.symbol]={price:Number(t.lastPrice),change:Number(t.priceChangePercent||0),volume:Number(t.quoteVolume||0)};
+  if(watchlistSymbols.includes(t.symbol))renderWatchlist();
+  const priceNode=document.querySelector('[data-market-price="'+t.symbol+'"]');
+  if(priceNode)priceNode.textContent=price(t.lastPrice);
+  const changeNode=document.querySelector('[data-market-change="'+t.symbol+'"]');
+  if(changeNode){const change=Number(t.priceChangePercent||0);changeNode.textContent=(change>=0?'+':'')+number(change,2)+'%';changeNode.className='market-result-change '+(change>=0?'up':'down');}
 }
 
 const ALERTS_KEY='panther-price-alerts-v1';
 let priceAlerts=[];
 try{
   const savedAlerts=JSON.parse(localStorage.getItem(ALERTS_KEY)||'[]');
-  if(Array.isArray(savedAlerts))priceAlerts=savedAlerts.filter(a=>a&&Number.isInteger(a.id)&&['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(a.symbol)&&['above','below'].includes(a.direction)&&Number.isFinite(a.target)&&a.target>0).slice(0,50);
+  if(Array.isArray(savedAlerts))priceAlerts=savedAlerts.filter(a=>a&&Number.isInteger(a.id)&&typeof a.symbol==='string'&&/^[A-Z0-9]+USDT$/.test(a.symbol)&&['above','below'].includes(a.direction)&&Number.isFinite(a.target)&&a.target>0).slice(0,50);
 }catch(error){console.warn('Could not restore price alerts',error);}
 function savePriceAlerts(){
   try{localStorage.setItem(ALERTS_KEY,JSON.stringify(priceAlerts));}
@@ -196,13 +228,17 @@ function update24h(t){
   const vol=Number(t.quoteVolume||0);$('dayVolume').textContent=vol>=1e9?'$'+number(vol/1e9,2)+'B':vol>=1e6?'$'+number(vol/1e6,2)+'M':'$'+number(vol,0);
 }
 function updateTicker(t){
-  const node=document.querySelector('[data-ticker="'+t.symbol+'"]');if(!node)return;
-  node.querySelector('b').textContent=price(t.lastPrice);
-  const change=Number(t.priceChangePercent||0),badge=node.querySelector('small');
-  badge.textContent=(change>=0?'+':'')+number(change,2)+'%';badge.className=change>=0?'up':'down';
+  const node=document.querySelector('[data-ticker="'+t.symbol+'"]');
+  if(node){
+    node.querySelector('b').textContent=price(t.lastPrice);
+    const change=Number(t.priceChangePercent||0),badge=node.querySelector('small');
+    badge.textContent=(change>=0?'+':'')+number(change,2)+'%';badge.className=change>=0?'up':'down';
+  }
   updateWatchlistTicker(t);
+  const hasAlert=priceAlerts.some(a=>!a.triggered&&a.symbol===t.symbol);
   checkPriceAlerts(t);
-  renderPriceAlerts();
+  if(hasAlert)renderPriceAlerts();
+  if(t.symbol===symbol){update24h(t);setPrice(t.lastPrice);}
 }
 function updateCandle(k){
   const c={time:k.t,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
@@ -241,9 +277,10 @@ async function loadCandles(){
 }
 async function loadTicker(){
   try{
-    const symbols=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'];
-    const results=await Promise.all(symbols.map(s=>fetch(API+'/ticker/24hr?symbol='+s,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Ticker HTTP '+r.status);return r.json();})));
-    results.forEach(t=>{updateTicker(t);if(t.symbol===symbol){update24h(t);setPrice(t.lastPrice);}});
+    const response=await fetch(API+'/ticker/24hr',{cache:'no-store'});
+    if(!response.ok)throw new Error('All-market ticker HTTP '+response.status);
+    const results=await response.json();
+    results.forEach(updateTicker);
     if(!socket||socket.readyState!==WebSocket.OPEN)setFeed('REST BACKUP',true);
   }catch(e){
     if(!socket||socket.readyState!==WebSocket.OPEN)setFeed('REST ERROR');
@@ -253,15 +290,16 @@ async function loadTicker(){
 function connectStreams(){
   clearTimeout(reconnectTimer);if(socket){socket.onclose=null;socket.close();}
   setFeed('CONNECTING');
-  const streams=[symbol.toLowerCase()+'@kline_'+interval,...['btcusdt','ethusdt','solusdt','bnbusdt'].map(s=>s+'@ticker')];
+  const streams=[symbol.toLowerCase()+'@kline_'+interval,'!ticker@arr'];
   try{socket=new WebSocket(WS+streams.join('/'));}
   catch(e){setFeed('WS ERROR');reconnectTimer=setTimeout(connectStreams,5000);return;}
   socket.onopen=()=>{lastSocketMessageAt=Date.now();setFeed('LIVE',true);};
   socket.onmessage=event=>{
     lastSocketMessageAt=Date.now();
     try{const msg=JSON.parse(event.data),d=msg.data;if(!d)return;
-      if(d.e==='kline'&&d.s===symbol)updateCandle(d.k);
-      else if(d.e==='24hrTicker'){updateTicker(d);if(d.s===symbol)update24h(d);}
+      if(Array.isArray(d)){d.forEach(updateTicker);}
+      else if(d.e==='kline'&&d.s===symbol)updateCandle(d.k);
+      else if(d.e==='24hrTicker')updateTicker(d);
     }catch(e){console.warn('Bad market stream message',e);}
   };
   socket.onerror=()=>setFeed('WS ERROR');
@@ -316,15 +354,29 @@ function startDepthPolling(){
 }
 
 async function selectMarket(next){
-  symbol=next;const b=base();$('pairTitle').innerHTML=b+' <span class="muted">/ USDT</span>';$('pairSelect').value=next;document.querySelectorAll('.market-choice').forEach(button=>{const active=button.dataset.pair===next;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+  if(!/^[A-Z0-9]+USDT$/.test(next)|| (spotMarkets.length&&!marketBySymbol[next]))return;
+  symbol=next;const b=base();$('pairTitle').innerHTML=b+' <span class="muted">/ USDT</span>';$('pairSelect').value=next;
   $('orderMarketLabel').textContent=b+'/USDT · DEMO';document.title='Panther — '+b+'/USDT Demo';
+  renderMarketResults();
   $('chartLoading').hidden=false;if(socket){socket.onclose=null;socket.close();socket=null;}
   candles=[];await Promise.all([loadCandles(),loadTicker()]);connectStreams();loadDepth();
 }
 document.querySelectorAll('.tabs button[data-interval]').forEach(button=>button.addEventListener('click',()=>{
   interval=button.dataset.interval;document.querySelectorAll('.tabs button').forEach(item=>item.classList.toggle('selected',item===button));selectMarket(symbol);
 }));
-document.querySelectorAll('.market-choice').forEach(button=>button.addEventListener('click',()=>selectMarket(button.dataset.pair)));
+$('marketSearch').addEventListener('input',renderMarketResults);
+$('marketResults').addEventListener('click',event=>{
+  const open=event.target.closest('[data-market-open]');
+  const star=event.target.closest('[data-market-star]');
+  if(star){
+    const pair=star.dataset.marketStar;
+    watchlistSymbols=watchlistSymbols.includes(pair)?watchlistSymbols.filter(x=>x!==pair):[...watchlistSymbols,pair];
+    watchlistSymbols=watchlistSymbols.slice(0,40);
+    try{localStorage.setItem(WATCHLIST_KEY,JSON.stringify(watchlistSymbols));}catch(error){console.warn('Could not save watchlist',error);}
+    renderMarketResults();renderWatchlist();return;
+  }
+  if(open){selectMarket(open.dataset.marketOpen);$('marketSearch').value='';renderMarketResults();}
+});
 $('pairSelect').addEventListener('change',e=>selectMarket(e.target.value));
 window.addEventListener('resize',renderChart);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!socket||socket.readyState>1))connectStreams();});
@@ -336,4 +388,4 @@ setInterval(()=>{
     socket.close();
   }
 },5000);
-renderPortfolio();renderWatchlist();loadCandles();loadTicker();setInterval(loadTicker,15000);connectStreams();startDepthPolling();
+renderPortfolio();renderWatchlist();loadMarketDirectory();loadCandles();loadTicker();setInterval(loadTicker,30000);connectStreams();startDepthPolling();
