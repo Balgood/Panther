@@ -574,3 +574,13 @@ footer .brand-logo{
 .footer-social-handle{color:#899887;font-size:8px;letter-spacing:.02em}
 @media(hover:hover) and (pointer:fine){.footer-social-link:hover{transform:translateY(-2px);border-color:rgba(184,243,107,.48);background:rgba(184,243,107,.1)}}
 @media(max-width:620px){footer .footer-social-link{order:3}footer{row-gap:14px}}
+
+
+/* Panther token contract address and official token page actions */
+.token-ca-teaser{width:min(100% - 28px,440px);gap:11px;padding:16px 18px}
+.token-ca-address{display:block;max-width:100%;overflow-wrap:anywhere;color:#e5f2df;font:500 11px/1.65 "DM Mono",monospace;text-align:center;user-select:all}
+.token-ca-actions{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:100%;margin-top:2px}
+.token-ca-copy,.token-ca-view{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 13px;border:1px solid rgba(184,243,107,.3);border-radius:8px;background:rgba(184,243,107,.08);color:#c2ff72;text-decoration:none;font:600 9px "DM Mono",monospace;letter-spacing:.08em;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.token-ca-view{background:#c2ff72;color:#11170d;border-color:#c2ff72}
+@media(hover:hover) and (pointer:fine){.token-ca-copy:hover,.token-ca-view:hover{transform:translateY(-2px);border-color:#c2ff72}.token-ca-copy:hover{background:rgba(184,243,107,.15)}.token-ca-view:hover{background:#d4ff9c}}
+@media(max-width:460px){.token-ca-address{font-size:9px}.token-ca-actions{gap:7px}.token-ca-copy,.token-ca-view{flex:1;min-width:125px}}
