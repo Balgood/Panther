@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { PrivyProvider, usePrivy, useWallets, useCreateWallet } from "@privy-io/react-auth";
+import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
 import "./wallet.css";
 
 const PRIVY_APP_ID = "cmxchxdkp02k60hjtzghr39q4";
@@ -23,36 +23,14 @@ const shortAddress = (address) => address ? `${address.slice(0, 6)}…${address.
 function WalletControl() {
   const { ready, authenticated, login, logout, user } = usePrivy();
   const { ready: walletsReady, wallets } = useWallets();
-  const { createWallet } = useCreateWallet();
   const [details, setDetails] = useState({ network: "—", balance: "—" });
   const [busy, setBusy] = useState(false);
-  const [walletError, setWalletError] = useState("");
-  const creationStarted = useRef(false);
-  // Prefer the Privy embedded wallet, but allow a connected external EVM wallet too.
-  const wallet =
-    wallets.find((item) => item.chainType === "ethereum" && item.walletClientType === "privy") ||
-    wallets.find((item) => item.chainType === "ethereum");
-
-  useEffect(() => {
-    if (!ready || !authenticated || !walletsReady || wallet || creationStarted.current) return;
-
-    // A linked external wallet may not be connected in this browser session.
-    // If no Ethereum wallet is exposed by useWallets, provision an embedded one.
-    creationStarted.current = true;
-    setBusy(true);
-    setWalletError("");
-    createWallet()
-      .catch((error) => {
-        console.error("Privy embedded wallet creation failed", error);
-        setWalletError(error?.message || "Wallet creation failed. Check Privy dashboard settings.");
-      })
-      .finally(() => setBusy(false));
-  }, [ready, authenticated, walletsReady, wallet, user, createWallet]);
+  // useWallets contains connected wallets; linkedAccounts also includes an\n  // existing embedded wallet even when it is not exposed as a connected session.\n  const linkedEthereumAccount = user?.linkedAccounts?.find(\n    (account) => account.type === "wallet" && account.chainType === "ethereum" && account.walletClientType === "privy"\n  ) || user?.linkedAccounts?.find(\n    (account) => account.type === "wallet" && account.chainType === "ethereum"\n  );\n  const wallet =\n    wallets.find((item) => item.chainType === "ethereum" && item.walletClientType === "privy") ||\n    wallets.find((item) => item.chainType === "ethereum");\n  const walletAddress = wallet?.address || linkedEthereumAccount?.address;
 
   useEffect(() => {
     let cancelled = false;
     async function loadDetails() {
-      if (!authenticated || !wallet || !walletsReady) {
+      if (!authenticated || !walletAddress || !wallet || !walletsReady) {
         setDetails({ network: "—", balance: "—" });
         return;
       }
@@ -77,7 +55,7 @@ function WalletControl() {
     }
     loadDetails();
     return () => { cancelled = true; };
-  }, [authenticated, wallet, walletsReady]);
+  }, [authenticated, wallet, walletAddress, walletsReady]);
 
   const handleLogin = async () => {
     setBusy(true);
@@ -107,23 +85,19 @@ function WalletControl() {
     );
   }
 
-  if (!walletsReady) {
+  if (!walletsReady && !linkedEthereumAccount) {
     return <button className="wallet-btn privy-wallet-btn" disabled>Loading wallet session…</button>;
   }
 
-  if (!wallet) {
+  if (!walletAddress) {
     return (
       <div className="privy-wallet-wrap">
-        <button className="wallet-btn privy-wallet-btn" disabled>
-          {busy ? "Creating wallet…" : "Wallet not available"}
-        </button>
-        {walletError && (
-          <div className="privy-wallet-popover open" role="alert">
-            <strong>Wallet setup needs attention</strong>
-            <p>{walletError}</p>
-            <button className="privy-disconnect" onClick={handleLogout}>Sign out</button>
-          </div>
-        )}
+        <button className="wallet-btn privy-wallet-btn" disabled>Ethereum wallet not linked</button>
+        <div className="privy-wallet-popover open" role="status">
+          <strong>Wallet account not found</strong>
+          <p>Privy login is active, but this account has no linked Ethereum wallet visible to Panther.</p>
+          <button className="privy-disconnect" onClick={handleLogout}>Sign out</button>
+        </div>
       </div>
     );
   }
@@ -131,13 +105,13 @@ function WalletControl() {
   return (
     <div className="privy-wallet-wrap">
       <button className="wallet-btn privy-wallet-btn connected" onClick={() => document.getElementById("privy-wallet-details")?.classList.toggle("open")}>
-        <i /> {shortAddress(wallet.address)} <span>⌄</span>
+        <i /> {shortAddress(walletAddress)} <span>⌄</span>
       </button>
       <div className="privy-wallet-popover" id="privy-wallet-details">
         <div className="privy-wallet-status"><i /> WALLET CONNECTED VIA PRIVY</div>
-        <strong>{shortAddress(wallet.address)}</strong>
-        <div className="privy-wallet-meta"><span>NETWORK</span><b>{details.network}</b></div>
-        <div className="privy-wallet-meta"><span>NATIVE BALANCE</span><b>{details.balance}</b></div>
+        <strong>{shortAddress(walletAddress)}</strong>
+        <div className="privy-wallet-meta"><span>NETWORK</span><b>{wallet ? details.network : "Wallet linked"}</b></div>
+        <div className="privy-wallet-meta"><span>NATIVE BALANCE</span><b>{wallet ? details.balance : "Session not connected"}</b></div>
         <button className="privy-disconnect" onClick={handleLogout} disabled={busy}>
           {busy ? "Disconnecting…" : "Disconnect wallet"}
         </button>
