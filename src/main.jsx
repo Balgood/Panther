@@ -28,18 +28,16 @@ function WalletControl() {
   const [busy, setBusy] = useState(false);
   const [walletError, setWalletError] = useState("");
   const creationStarted = useRef(false);
-  const wallet = wallets.find((item) => item.chainType === "ethereum");
+  // Prefer the Privy embedded wallet, but allow a connected external EVM wallet too.
+  const wallet =
+    wallets.find((item) => item.chainType === "ethereum" && item.walletClientType === "privy") ||
+    wallets.find((item) => item.chainType === "ethereum");
 
   useEffect(() => {
     if (!ready || !authenticated || !walletsReady || wallet || creationStarted.current) return;
 
-    // Do not create another embedded wallet if this Privy user already has
-    // an externally linked wallet; wait for connected wallets to hydrate.
-    const hasLinkedWallet = user?.linkedAccounts?.some(
-      (account) => account.type === "wallet" && account.chainType === "ethereum"
-    );
-    if (hasLinkedWallet) return;
-
+    // A linked external wallet may not be connected in this browser session.
+    // If no Ethereum wallet is exposed by useWallets, provision an embedded one.
     creationStarted.current = true;
     setBusy(true);
     setWalletError("");
