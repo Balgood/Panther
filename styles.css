@@ -554,3 +554,8 @@ footer .brand-logo{
 .market-results-empty{padding:18px 10px;color:#829082;font-size:10px;text-align:center}
 @media(hover:hover) and (pointer:fine){.market-result:hover{background:rgba(184,243,107,.055)}.market-result-open:hover .market-result-coin b{color:var(--lime)}}
 @media(max-width:760px){.market-picker-dynamic{width:100%;max-width:none}.market-results{max-height:240px}.market-result-open{grid-template-columns:minmax(60px,1fr) minmax(65px,auto) minmax(48px,auto);gap:6px}}
+
+
+/* Panther mark above the live-markets hero statistic */
+.hero-stat-logo{display:block;width:88px;height:88px;object-fit:contain;transform:scaleX(-1);padding:9px;margin:0 0 16px;border:1px solid rgba(184,243,107,.22);border-radius:18px;background:linear-gradient(145deg,rgba(184,243,107,.16),rgba(184,243,107,.035));box-shadow:0 0 28px rgba(184,243,107,.12)}
+@media(max-width:760px){.hero-stat-logo{width:72px;height:72px;margin-bottom:12px}}
