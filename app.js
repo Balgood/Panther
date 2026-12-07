@@ -228,6 +228,8 @@ function update24h(t){
   const vol=Number(t.quoteVolume||0);$('dayVolume').textContent=vol>=1e9?'$'+number(vol/1e9,2)+'B':vol>=1e6?'$'+number(vol/1e6,2)+'M':'$'+number(vol,0);
 }
 function updateTicker(t){
+  // Binance REST and WebSocket ticker payloads use different field names.
+  if(!t.symbol&&t.s)t={symbol:t.s,lastPrice:t.c,priceChangePercent:t.P,quoteVolume:t.q};
   const node=document.querySelector('[data-ticker="'+t.symbol+'"]');
   if(node){
     node.querySelector('b').textContent=price(t.lastPrice);
