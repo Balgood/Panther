@@ -14,3 +14,10 @@
 .privy-disconnect{border:1px solid rgba(255,119,126,.25);background:rgba(255,119,126,.07);color:#ff9a9f;border-radius:6px;padding:9px;font:600 11px "Nunito",sans-serif;cursor:pointer;transition:background .2s ease,border-color .2s ease}
 .privy-disconnect:hover{background:rgba(255,119,126,.14);border-color:rgba(255,119,126,.5)}
 @media(max-width:760px){.privy-wallet-popover{right:0;width:min(260px,calc(100vw - 28px))}.privy-wallet-btn{min-width:0;padding:11px 12px}}
+
+.privy-export-section{display:grid;gap:8px;padding:11px;border:1px solid rgba(194,255,114,.16);border-radius:7px;background:rgba(194,255,114,.035)}
+.privy-export-section p{margin:0;color:#c4d0c2;font:10px/1.5 "Nunito",sans-serif}
+.privy-export{border:1px solid rgba(194,255,114,.42);background:rgba(194,255,114,.1);color:#d8ffad;border-radius:6px;padding:9px;font:700 11px "Nunito",sans-serif;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.privy-export:hover{background:rgba(194,255,114,.18);border-color:rgba(194,255,114,.7);transform:translateY(-1px)}
+.privy-export:disabled{opacity:.55;cursor:wait;transform:none}
+.privy-export-section small{color:#e4a5a5;font:9px/1.45 "Nunito",sans-serif}
