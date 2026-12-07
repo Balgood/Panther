@@ -25,7 +25,17 @@ function WalletControl() {
   const { ready: walletsReady, wallets } = useWallets();
   const [details, setDetails] = useState({ network: "—", balance: "—" });
   const [busy, setBusy] = useState(false);
-  // useWallets contains connected wallets; linkedAccounts also includes an\n  // existing embedded wallet even when it is not exposed as a connected session.\n  const linkedEthereumAccount = user?.linkedAccounts?.find(\n    (account) => account.type === "wallet" && account.chainType === "ethereum" && account.walletClientType === "privy"\n  ) || user?.linkedAccounts?.find(\n    (account) => account.type === "wallet" && account.chainType === "ethereum"\n  );\n  const wallet =\n    wallets.find((item) => item.chainType === "ethereum" && item.walletClientType === "privy") ||\n    wallets.find((item) => item.chainType === "ethereum");\n  const walletAddress = wallet?.address || linkedEthereumAccount?.address;
+  // useWallets contains connected wallets; linkedAccounts also includes an
+  // existing embedded wallet even when it is not exposed as a connected session.
+  const linkedEthereumAccount = user?.linkedAccounts?.find(
+    (account) => account.type === "wallet" && account.chainType === "ethereum" && account.walletClientType === "privy"
+  ) || user?.linkedAccounts?.find(
+    (account) => account.type === "wallet" && account.chainType === "ethereum"
+  );
+  const wallet =
+    wallets.find((item) => item.chainType === "ethereum" && item.walletClientType === "privy") ||
+    wallets.find((item) => item.chainType === "ethereum");
+  const walletAddress = wallet?.address || linkedEthereumAccount?.address;
 
   useEffect(() => {
     let cancelled = false;
